@@ -1,0 +1,40 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" fill="none">
+  <defs>
+    <!-- 主帆渐变（取自 Logo leftGrad：深海蓝） -->
+    <linearGradient id="sailMain" x1="100" y1="32" x2="40" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B347A"/>
+      <stop offset="0.55" stop-color="#0D4D88"/>
+      <stop offset="1" stop-color="#0A7198"/>
+    </linearGradient>
+    <!-- 前帆渐变（取自 Logo rightGrad：青→薄荷） -->
+    <linearGradient id="sailFore" x1="100" y1="52" x2="155" y2="142" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0DA6C8"/>
+      <stop offset="0.5" stop-color="#20CAD0"/>
+      <stop offset="1" stop-color="#4FE1B1"/>
+    </linearGradient>
+    <!-- 船身渐变（取自 Logo blueGrad：深蓝） -->
+    <linearGradient id="hull" x1="100" y1="150" x2="100" y2="178" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B2F72"/>
+      <stop offset="1" stop-color="#0C4C83"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 桅杆 -->
+  <line x1="100" y1="28" x2="100" y2="154" stroke="#E8F4FB" stroke-width="2.5" stroke-linecap="round"/>
+
+  <!-- 主帆（左侧大帆，曲面饱满） -->
+  <path d="M 100 32 C 75 36, 48 82, 42 138 C 41 143, 44 148, 50 148 L 100 148 Z" fill="url(#sailMain)"/>
+
+  <!-- 前帆（右侧小帆） -->
+  <path d="M 100 52 C 118 56, 142 92, 149 134 C 150 140, 146 144, 140 144 L 100 142 Z" fill="url(#sailFore)"/>
+
+  <!-- 帆面光泽细线 -->
+  <path d="M 100 40 C 80 50, 60 90, 52 130" stroke="#E8F4FB" stroke-width="1" stroke-opacity="0.35" fill="none"/>
+  <path d="M 100 60 C 112 68, 130 92, 138 128" stroke="#E8F4FB" stroke-width="1" stroke-opacity="0.3" fill="none"/>
+
+  <!-- 船身 /  hull -->
+  <path d="M 38 150 C 68 164, 138 164, 165 150 L 156 174 C 128 184, 78 184, 48 174 Z" fill="url(#hull)"/>
+
+  <!-- 船身高光 -->
+  <path d="M 48 156 C 78 166, 128 166, 158 156" stroke="#20CAD0" stroke-width="1" stroke-opacity="0.4" fill="none"/>
+</svg>

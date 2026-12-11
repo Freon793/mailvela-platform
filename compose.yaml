@@ -1,0 +1,47 @@
+name: mailvela-platform
+services:
+  db:
+    image: mysql:8.4
+    environment:
+      MYSQL_DATABASE: mailvela
+      MYSQL_USER: mailvela
+      MYSQL_PASSWORD: ${DB_PASSWORD:?Set DB_PASSWORD in .env}
+      MYSQL_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:?Set DB_ROOT_PASSWORD in .env}
+    ports:
+      - "127.0.0.1:13306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./infra/mysql/001-login.sql:/docker-entrypoint-initdb.d/001-login.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -u mailvela -D mailvela -e 'SELECT 1'"]
+      interval: 5s
+      timeout: 5s
+      retries: 30
+  ai:
+    build: ./mailvela-ai
+    ports:
+      - "127.0.0.1:18001:8001"
+  server:
+    build: ./mailvela-server
+    environment:
+      SERVER_ADDRESS: 0.0.0.0
+      SERVER_PORT: 8080
+      DB_HOST: db
+      DB_PORT: 3306
+      DB_PASSWORD: ${DB_PASSWORD}
+      AI_BASE_URL: http://ai:8001
+    ports:
+      - "127.0.0.1:18080:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+  web:
+    build:
+      context: .
+      dockerfile: mailvela-web/Dockerfile
+    ports:
+      - "127.0.0.1:18000:80"
+    depends_on:
+      - server
+volumes:
+  mysql-data: {}

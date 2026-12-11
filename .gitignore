@@ -1,0 +1,37 @@
+# 本机环境变量与凭据，保留配置示例
+.env
+.env.*
+!.env.example
+
+# 项目专用的本机数据库、工具和运行文件
+/.local/
+
+# Java / Maven 编译产物
+target/
+*.class
+
+# Vue / Node 依赖和构建产物
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+
+# Python 虚拟环境和缓存
+.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+
+# 日志
+*.log
+
+# IDE 个人配置
+.idea/
+*.iml
+.vscode/
+
+# 操作系统生成的文件
+.DS_Store
+Thumbs.db

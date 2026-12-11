@@ -1,0 +1,9 @@
+**
+!mailvela-web/
+!mailvela-web/**
+mailvela-web/node_modules
+mailvela-web/dist
+mailvela-web/.env*
+!infra/
+!infra/nginx/
+!infra/nginx/default.conf

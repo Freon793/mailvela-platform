@@ -1,0 +1,42 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48" fill="none">
+  <defs>
+    <!-- 品牌渐变（取自 Logo：深海蓝 → 青 → 薄荷绿） -->
+    <linearGradient id="brandGrad" x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B347A"/>
+      <stop offset="0.5" stop-color="#0DA6C8"/>
+      <stop offset="1" stop-color="#4FE1B1"/>
+    </linearGradient>
+    <!-- 主帆渐变（深海蓝） -->
+    <linearGradient id="sailMain" x1="24" y1="9" x2="11" y2="34" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B347A"/>
+      <stop offset="0.55" stop-color="#0D4D88"/>
+      <stop offset="1" stop-color="#0A7198"/>
+    </linearGradient>
+    <!-- 前帆渐变（青→薄荷） -->
+    <linearGradient id="sailFore" x1="24" y1="14" x2="36" y2="33" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0DA6C8"/>
+      <stop offset="0.5" stop-color="#20CAD0"/>
+      <stop offset="1" stop-color="#4FE1B1"/>
+    </linearGradient>
+    <!-- 船身渐变（深蓝） -->
+    <linearGradient id="hull" x1="24" y1="35" x2="24" y2="42" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B2F72"/>
+      <stop offset="1" stop-color="#0C4C83"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 圆角方框底（品牌渐变） -->
+  <rect x="2" y="2" width="44" height="44" rx="10" fill="url(#brandGrad)"/>
+
+  <!-- 帆船图形（由 sail-mark 等比缩放：viewBox 200x200 → 居中 30x30，偏移 x=9 y=7） -->
+  <g transform="translate(9 7) scale(0.15)">
+    <!-- 桅杆 -->
+    <line x1="100" y1="28" x2="100" y2="154" stroke="#E8F4FB" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- 主帆（左侧大帆） -->
+    <path d="M 100 32 C 75 36, 48 82, 42 138 C 41 143, 44 148, 50 148 L 100 148 Z" fill="url(#sailMain)"/>
+    <!-- 前帆（右侧小帆） -->
+    <path d="M 100 52 C 118 56, 142 92, 149 134 C 150 140, 146 144, 140 144 L 100 142 Z" fill="url(#sailFore)"/>
+    <!-- 船身 -->
+    <path d="M 38 150 C 68 164, 138 164, 165 150 L 156 174 C 128 184, 78 184, 48 174 Z" fill="url(#hull)"/>
+  </g>
+</svg>

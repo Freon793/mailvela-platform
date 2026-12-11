@@ -1,0 +1,55 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 360" fill="none" preserveAspectRatio="xMidYMid meet">
+  <defs>
+    <!-- 主帆渐变（深海蓝） -->
+    <linearGradient id="hsailMain" x1="100" y1="32" x2="40" y2="148" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B347A"/>
+      <stop offset="0.55" stop-color="#0D4D88"/>
+      <stop offset="1" stop-color="#0A7198"/>
+    </linearGradient>
+    <!-- 前帆渐变（青→薄荷） -->
+    <linearGradient id="hsailFore" x1="100" y1="52" x2="155" y2="142" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0DA6C8"/>
+      <stop offset="0.5" stop-color="#20CAD0"/>
+      <stop offset="1" stop-color="#4FE1B1"/>
+    </linearGradient>
+    <!-- 船身渐变（深蓝） -->
+    <linearGradient id="hhull" x1="100" y1="150" x2="100" y2="178" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#0B2F72"/>
+      <stop offset="1" stop-color="#0C4C83"/>
+    </linearGradient>
+  </defs>
+
+  <!-- 背景：深海蓝 -->
+  <rect width="600" height="360" rx="16" fill="#0B1B3F"/>
+
+  <!-- 抽象海浪层（底部） -->
+  <path d="M0 280 Q150 240 300 270 T600 260 L600 360 L0 360 Z" fill="#0D4D88" opacity="0.5"/>
+  <path d="M0 300 Q200 270 400 295 T600 290 L600 360 L0 360 Z" fill="#0DA6C8" opacity="0.3"/>
+  <path d="M0 320 Q150 305 300 318 T600 315 L600 360 L0 360 Z" fill="#4FE1B1" opacity="0.2"/>
+
+  <!-- 帆船（sail-mark 等比缩放：200x200 → 230x230，偏移 x=45 y=50） -->
+  <g transform="translate(45 50) scale(1.15)">
+    <!-- 桅杆 -->
+    <line x1="100" y1="28" x2="100" y2="154" stroke="#E8F4FB" stroke-width="2.5" stroke-linecap="round"/>
+    <!-- 主帆（左侧大帆，曲面饱满） -->
+    <path d="M 100 32 C 75 36, 48 82, 42 138 C 41 143, 44 148, 50 148 L 100 148 Z" fill="url(#hsailMain)"/>
+    <!-- 前帆（右侧小帆） -->
+    <path d="M 100 52 C 118 56, 142 92, 149 134 C 150 140, 146 144, 140 144 L 100 142 Z" fill="url(#hsailFore)"/>
+    <!-- 帆面光泽细线 -->
+    <path d="M 100 40 C 80 50, 60 90, 52 130" stroke="#E8F4FB" stroke-width="1" stroke-opacity="0.35" fill="none"/>
+    <path d="M 100 60 C 112 68, 130 92, 138 128" stroke="#E8F4FB" stroke-width="1" stroke-opacity="0.3" fill="none"/>
+    <!-- 船身 -->
+    <path d="M 38 150 C 68 164, 138 164, 165 150 L 156 174 C 128 184, 78 184, 48 174 Z" fill="url(#hhull)"/>
+    <!-- 船身高光 -->
+    <path d="M 48 156 C 78 166, 128 166, 158 156" stroke="#20CAD0" stroke-width="1" stroke-opacity="0.4" fill="none"/>
+  </g>
+
+  <!-- 品牌字标 -->
+  <text x="360" y="105" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="28" font-weight="700" fill="#E8F4FB" opacity="0.9">MailVela</text>
+  <text x="360" y="135" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif" font-size="13" fill="#A0B4CC" opacity="0.7">Smart Trade Communication</text>
+
+  <!-- 装饰圆点（星星/波光） -->
+  <circle cx="420" cy="80" r="3" fill="#4FE1B1" opacity="0.8"/>
+  <circle cx="480" cy="120" r="2" fill="#20CAD0" opacity="0.6"/>
+  <circle cx="450" cy="160" r="2.5" fill="#E8F4FB" opacity="0.5"/>
+</svg>
