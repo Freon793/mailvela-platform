@@ -1,0 +1,312 @@
+/settings/terminology:
+  get:
+    tags:
+    - 术语管理
+    operationId: terminologyListTerminology
+    summary: 获取术语列表，支持分页、搜索和类别筛选
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        description: 页码
+        default: 1
+        title: Page
+      description: 页码
+    - name: page_size
+      in: query
+      required: false
+      schema:
+        type: integer
+        maximum: 200
+        minimum: 10
+        description: 每页条数
+        default: 50
+        title: Page Size
+      description: 每页条数
+    - name: search
+      in: query
+      required: false
+      schema:
+        type: string
+        maxLength: 200
+        description: 搜索关键词（匹配中英文/类别/常见错误）
+        default: ''
+        title: Search
+      description: 搜索关键词（匹配中英文/类别/常见错误）
+    - name: category
+      in: query
+      required: false
+      schema:
+        type: string
+        maxLength: 100
+        description: 按类别筛选，为空时返回全部
+        default: ''
+        title: Category
+      description: 按类别筛选，为空时返回全部
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TerminologyListResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+  post:
+    tags:
+    - 术语管理
+    operationId: terminologyAddTerminology
+    summary: 新增单条术语到指定类别
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: category
+      in: query
+      required: true
+      schema:
+        type: string
+        description: 所属类别名称
+        title: Category
+      description: 所属类别名称
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/TerminologyItem
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TerminologyItem
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/terminology/categories:
+  get:
+    tags:
+    - 术语管理
+    operationId: terminologyGetTerminologyCategories
+    summary: 获取术语库所有类别及各分类条目数
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              items:
+                $ref: ../components/schemas.yaml#/TerminologyCategoryItem
+              type: array
+              title: Response Get Terminology Categories Api V1 Settings Terminology Categories Get
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/terminology/{term_id}:
+  put:
+    tags:
+    - 术语管理
+    operationId: terminologyUpdateTerminology
+    summary: 编辑单条术语
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: term_id
+      in: path
+      required: true
+      schema:
+        type: string
+        title: Term Id
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/TerminologyItem
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TerminologyItem
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '404':
+        $ref: ../components/responses.yaml#/E404
+      '500':
+        $ref: ../components/responses.yaml#/E500
+  delete:
+    tags:
+    - 术语管理
+    operationId: terminologyDeleteTerminology
+    summary: 删除单条术语
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: term_id
+      in: path
+      required: true
+      schema:
+        type: string
+        title: Term Id
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TerminologyOperationResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '404':
+        $ref: ../components/responses.yaml#/E404
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/terminology/import:
+  post:
+    tags:
+    - 术语管理
+    operationId: terminologyImportTerminology
+    summary: 批量导入术语
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/TerminologyImportRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TerminologyOperationResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/terminology/export:
+  get:
+    tags:
+    - 术语管理
+    operationId: terminologyExportTerminology
+    summary: 导出术语库为 JSON 或 CSV 格式字符串
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: format
+      in: query
+      required: false
+      schema:
+        type: string
+        maxLength: 10
+        description: 导出格式：json / csv
+        default: json
+        title: Format
+      description: 导出格式：json / csv
+    - name: category
+      in: query
+      required: false
+      schema:
+        type: string
+        maxLength: 100
+        description: 按类别筛选，为空导出全部
+        default: ''
+        title: Category
+      description: 按类别筛选，为空导出全部
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TerminologyExportResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/terminology/clear:
+  delete:
+    tags:
+    - 术语管理
+    operationId: terminologyClearTerminology
+    summary: 清空全部术语（需 confirm='DELETE' 二次确认）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/TerminologyClearRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TerminologyOperationResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500

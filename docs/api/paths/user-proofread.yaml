@@ -1,0 +1,395 @@
+/proofread/polish:
+  post:
+    tags:
+    - 函电校对
+    operationId: proofreadPolishEmailLayered
+    summary: 提交分层函电校对
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。成员数据限本人；管理员查看授权范围内的数据。非流式校对返回结果或异步任务标识；按 task_id 查询进度。流模式按 event 和 data 解析；done.response
+      为终稿，error.message 为失败说明。
+    parameters:
+    - name: stream
+      in: query
+      required: false
+      schema:
+        type: boolean
+        description: 是否使用 SSE 流式响应（逐层渐进）
+        default: true
+        title: Stream
+      description: 是否使用 SSE 流式响应（逐层渐进）
+    - name: mode
+      in: query
+      required: false
+      schema:
+        type: string
+        pattern: ^(smart|standard|fast|local-first|single-pass)$
+        description: 处理模式：smart=智能选择（默认，自动选择最优策略）；standard=完整 LLM 流水线；fast=智能路由（本地蒸馏模型优先）；local-first=本地优先双轨；single-pass=单次多任务调用
+        default: smart
+        title: Mode
+      description: 处理模式：smart=智能选择（默认，自动选择最优策略）；standard=完整 LLM 流水线；fast=智能路由（本地蒸馏模型优先）；local-first=本地优先双轨；single-pass=单次多任务调用
+    - in: header
+      name: Idempotency-Key
+      schema:
+        type: string
+      description: 同一成员重试同一非流式请求时复用。不同输入复用键返回 409。
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/LayeredPolishRequest
+          example:
+            draft_text: We looks forward to your reply.
+            language: en
+            enabled_levels:
+            - L1
+            intent_hint: quotation
+    x-sse-events:
+    - start
+    - local_result
+    - intent_detected
+    - llm_result
+    - language_mixed
+    - record_id
+    - done
+    - error
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              anyOf:
+              - $ref: ../components/schemas.yaml#/SmartPolishResponse
+              - $ref: ../components/schemas.yaml#/LayeredPolishResponse
+              - $ref: ../components/schemas.yaml#/TaskAccepted
+          text/event-stream:
+            schema:
+              type: string
+            example: 'event: record_id
+
+              data: {"record_id":1}
+
+
+              '
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '409':
+        $ref: ../components/responses.yaml#/E409
+      '429':
+        $ref: ../components/responses.yaml#/E429
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/proofread/status/{task_id}:
+  get:
+    tags:
+    - 函电校对
+    operationId: proofreadGetProofreadStatus
+    summary: 查询异步校对任务状态
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。成员数据限本人；管理员查看授权范围内的数据。
+    parameters:
+    - name: task_id
+      in: path
+      required: true
+      schema:
+        type: string
+        title: Task Id
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TaskProgress
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '404':
+        $ref: ../components/responses.yaml#/E404
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/proofread/score:
+  post:
+    tags:
+    - 函电校对
+    operationId: proofreadScoreEmail
+    summary: 独立校对评分（7C 多维诊断）
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。成员数据限本人；管理员查看授权范围内的数据。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ScoreEmailRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ScoreEmailResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/proofread/estimate:
+  post:
+    tags:
+    - 函电校对
+    operationId: proofreadEstimatePolishCost
+    summary: 预估分层润色的 token 消耗与费用（不执行实际 LLM 调用）
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。成员数据限本人；管理员查看授权范围内的数据。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/LayeredPolishRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CostEstimateResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/proofread/translate:
+  post:
+    tags:
+    - 函电校对
+    operationId: proofreadTranslateEmail
+    summary: AI 翻译（外贸函电场景专业翻译）
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。成员数据限本人；管理员查看授权范围内的数据。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/TranslateRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TranslateResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '429':
+        $ref: ../components/responses.yaml#/E429
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/proofread/history:
+  get:
+    tags:
+    - 函电校对
+    operationId: proofreadListProofreadHistory
+    summary: 获取校对操作历史记录（按时间倒序）
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。成员数据限本人；管理员查看授权范围内的数据。
+    parameters:
+    - name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        maximum: 100
+        minimum: 1
+        description: 返回条数
+        default: 20
+        title: Limit
+      description: 返回条数
+    - name: offset
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        description: 偏移量
+        default: 0
+        title: Offset
+      description: 偏移量
+    - name: operation_type
+      in: query
+      required: false
+      schema:
+        anyOf:
+        - type: string
+          maxLength: 50
+        - type: 'null'
+        description: 筛选操作类型
+        title: Operation Type
+      description: 筛选操作类型
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/schemas.yaml#/EmailHistoryItem
+              title: Response List Proofread History Api V1 Proofread History Get
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/proofread/stats:
+  get:
+    tags:
+    - 函电校对
+    operationId: proofreadProofreadStats
+    summary: 获取校对模块成本效益汇总统计
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。成员数据限本人；管理员查看授权范围内的数据。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/EmailStatsResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/proofread/intent-feedback:
+  post:
+    tags:
+    - 函电校对
+    operationId: proofreadSubmitIntentFeedbackEndpoint
+    summary: 提交意图纠正反馈
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。成员数据限本人；管理员查看授权范围内的数据。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/IntentFeedbackRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/FeedbackReceipt
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/proofread/adoption-feedback:
+  post:
+    tags:
+    - 函电校对
+    operationId: proofreadSubmitAdoptionFeedback
+    summary: 回报用户是否采用了校对建议
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。成员数据限本人；管理员查看授权范围内的数据。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/AdoptionFeedbackRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/AdoptionFeedbackResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/proofread/adoption-metrics:
+  get:
+    tags:
+    - 函电校对
+    operationId: proofreadGetAdoptionMetrics
+    summary: 获取采纳率与分层路由指标汇总
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。成员数据限本人；管理员查看授权范围内的数据。
+    parameters:
+    - name: window_days
+      in: query
+      required: false
+      schema:
+        type: integer
+        maximum: 365
+        minimum: 1
+        description: 统计窗口（天）
+        default: 30
+        title: Window Days
+      description: 统计窗口（天）
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/AdoptionMetricsResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '500':
+        $ref: ../components/responses.yaml#/E500

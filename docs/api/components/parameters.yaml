@@ -1,0 +1,7 @@
+CsrfTokenHeader:
+  in: header
+  name: X-CSRF-Token
+  required: true
+  schema:
+    type: string
+  description: 使用当前会话的 CSRF 令牌。

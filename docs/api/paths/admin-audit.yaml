@@ -1,0 +1,91 @@
+/audit/logs:
+  get:
+    tags:
+    - 审计
+    operationId: auditListAuditLogs
+    summary: 查询审计日志列表，支持多维度筛选和分页
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        description: 页码
+        default: 1
+        title: Page
+      description: 页码
+    - name: page_size
+      in: query
+      required: false
+      schema:
+        type: integer
+        maximum: 200
+        minimum: 10
+        description: 每页条数
+        default: 50
+        title: Page Size
+      description: 每页条数
+    - name: username
+      in: query
+      required: false
+      schema:
+        type: string
+        description: 按操作人筛选
+        default: ''
+        title: Username
+      description: 按操作人筛选
+    - name: action
+      in: query
+      required: false
+      schema:
+        type: string
+        description: 按操作类型筛选
+        default: ''
+        title: Action
+      description: 按操作类型筛选
+    - name: high_risk_only
+      in: query
+      required: false
+      schema:
+        type: boolean
+        description: 仅显示高危操作
+        default: false
+        title: High Risk Only
+      description: 仅显示高危操作
+    - name: date_from
+      in: query
+      required: false
+      schema:
+        type: string
+        description: 起始日期（ISO格式）
+        default: ''
+        title: Date From
+      description: 起始日期（ISO格式）
+    - name: date_to
+      in: query
+      required: false
+      schema:
+        type: string
+        description: 结束日期（ISO格式）
+        default: ''
+        title: Date To
+      description: 结束日期（ISO格式）
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/AuditLogListResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500

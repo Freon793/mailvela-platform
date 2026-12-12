@@ -1,0 +1,1092 @@
+/training/data:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingGetTrainingDataStats
+    summary: 获取训练数据概览（各类别数量、总条数、最后更新时间）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TrainingDataStats
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+  delete:
+    tags:
+    - 训练与模型
+    operationId: trainingDeleteCategoryData
+    summary: 清空指定类别的全部训练数据
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/DeleteCategoryRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DeleteCategoryResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/data/list:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingListTrainingData
+    summary: 分页获取训练数据列表
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        description: 页码
+        default: 1
+        title: Page
+      description: 页码
+    - name: page_size
+      in: query
+      required: false
+      schema:
+        type: integer
+        maximum: 100
+        minimum: 1
+        description: 每页条数
+        default: 20
+        title: Page Size
+      description: 每页条数
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PaginatedDataResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/data/export:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingExportTrainingData
+    summary: 导出全部训练数据为 JSON
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TrainingDataExport
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/data/upload:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingUploadTrainingData
+    summary: 上传真实邮件数据并追加到指定类别
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: label
+      in: query
+      required: true
+      schema:
+        type: string
+        maxLength: 100
+        description: 目标类别
+        title: Label
+      description: 目标类别
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    requestBody:
+      required: true
+      content:
+        multipart/form-data:
+          schema:
+            $ref: ../components/schemas.yaml#/TrainingDataUpload
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DataUploadResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/data/upload/auto-label:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingUploadAutoLabeledData
+    summary: 上传真实邮件并由 MacBERT 分类器自动标注类别
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        multipart/form-data:
+          schema:
+            $ref: ../components/schemas.yaml#/AutoLabelUpload
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DataUploadResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/data/generate:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingGenerateTrainingData
+    summary: 使用 LLM 智能生成训练数据（多语种）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/GenerateDataRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/GenerateDataResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/data/seeds/status:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingGetSeedReadiness
+    summary: 检查训练样本就绪情况
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。返回全部分类；调用端按分类筛选。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SeedReadinessResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/data/generate/logs:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingGetGenerationLogs
+    summary: 查询指定生成任务的实时日志
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: task_id
+      in: query
+      required: true
+      schema:
+        type: string
+        title: Task Id
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TrainingLogsResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/data/all:
+  delete:
+    tags:
+    - 训练与模型
+    operationId: trainingDeleteAllTrainingData
+    summary: 一键清空全部训练数据（所有类别）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DeleteAllResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/data/item:
+  delete:
+    tags:
+    - 训练与模型
+    operationId: trainingDeleteSingleTrainingItem
+    summary: 删除单条训练数据（按 text + label 匹配，仅删除第一条匹配记录）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/DeleteItemRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DeleteCategoryResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/data/prepare:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingPrepareTrainingDataset
+    summary: 一键准备训练数据集
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: test_ratio
+      in: query
+      required: false
+      schema:
+        type: number
+        maximum: 0.3
+        minimum: 0.05
+        description: 测试集比例
+        default: 0.1
+        title: Test Ratio
+      description: 测试集比例
+    - name: val_ratio
+      in: query
+      required: false
+      schema:
+        type: number
+        maximum: 0.3
+        minimum: 0.05
+        description: 验证集比例
+        default: 0.1
+        title: Val Ratio
+      description: 验证集比例
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DatasetPrepareResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/model/status:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingGetModelStatus
+    summary: 获取模型状态信息
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ModelInfo
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/model/status/all:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingGetAllBackendsStatus
+    summary: 获取三个分类器后端的聚合状态信息
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/AllBackendsInfo
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/model/train:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingTriggerTraining
+    summary: 触发模型训练任务
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/TrainRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TrainResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/model/status/live:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingGetTrainingLiveStatus
+    summary: 获取指定模型类型的训练任务实时状态（进度、当前 epoch 等）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: model_type
+      in: query
+      required: false
+      schema:
+        type: string
+        description: '模型类型: classifier / peft / distilled'
+        default: classifier
+        title: Model Type
+      description: '模型类型: classifier / peft / distilled'
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TrainingStatus
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/model/logs:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingGetTrainingLogs
+    summary: 获取训练日志
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: task_id
+      in: query
+      required: false
+      schema:
+        anyOf:
+        - type: string
+        - type: 'null'
+        description: 任务 ID，默认获取最近一次
+        title: Task Id
+      description: 任务 ID，默认获取最近一次
+    - name: model_type
+      in: query
+      required: false
+      schema:
+        type: string
+        description: '模型类型: classifier / peft / distilled'
+        default: classifier
+        title: Model Type
+      description: '模型类型: classifier / peft / distilled'
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TrainingLogsResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/model/versions:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingGetModelVersions
+    summary: 获取分类器模型版本列表（最近 3 次训练备份）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ModelVersionsResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/model/rollback:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingRollbackModel
+    summary: 将分类器模型回滚到指定版本
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/RollbackRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ModelRollbackResult
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/classify:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingClassifyEmailIntent
+    summary: 使用本地模型对邮件文本进行意图分类
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ClassifyRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ClassifyResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/proofread/status:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingGetProofreadAdaptersStatus
+    summary: 获取 L1-L4 校对适配器的训练和文件状态
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ProofreadAdaptersStatusResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/proofread/generate-data:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingGenerateProofreadData
+    summary: 生成 PEFT LoRA 校对适配器训练数据
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/GenerateProofreadDataRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/GenerateProofreadDataResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/proofread/train-curriculum:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingTrainCurriculum
+    summary: 触发课程学习训练
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/CurriculumTrainRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TrainResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/distilled/train:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingTrainDistilledModel
+    summary: 启动知识蒸馏校对模型后台训练
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/DistilledTrainRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TrainResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/distilled/status:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingGetDistilledModelStatus
+    summary: 获取蒸馏校对模型状态（模型是否存在、大小、评估指标等）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DistilledStatusResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/distilled/generate-data:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingGenerateDistillationTrainingData
+    summary: 规则合成蒸馏训练数据
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: total_samples
+      in: query
+      required: false
+      schema:
+        type: integer
+        maximum: 50000
+        minimum: 100
+        description: 目标生成样本数
+        default: 1000
+        title: Total Samples
+      description: 目标生成样本数
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DistillationDataGenerateResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/distilled/collect-data:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingCollectDistillationData
+    summary: 从数据库和日志中收集蒸馏训练数据
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: use_llm_augment
+      in: query
+      required: false
+      schema:
+        type: boolean
+        description: 是否使用 LLM 扩增
+        default: false
+        title: Use Llm Augment
+      description: 是否使用 LLM 扩增
+    - name: max_samples
+      in: query
+      required: false
+      schema:
+        type: integer
+        maximum: 50000
+        minimum: 100
+        description: 最大收集样本数
+        default: 5000
+        title: Max Samples
+      description: 最大收集样本数
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DistillationDataCollectResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/embedding/build-pairs:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingBuildContrastivePairs
+    summary: 构造对比学习正例对数据
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: strategies
+      in: query
+      required: false
+      schema:
+        anyOf:
+        - type: array
+          items:
+            type: string
+        - type: 'null'
+        description: 使用的策略列表
+        title: Strategies
+      description: 使用的策略列表
+    - name: max_pairs
+      in: query
+      required: false
+      schema:
+        type: integer
+        maximum: 10000
+        minimum: 100
+        description: 每种策略最大对数
+        default: 1000
+        title: Max Pairs
+      description: 每种策略最大对数
+    - name: use_llm
+      in: query
+      required: false
+      schema:
+        type: boolean
+        description: 是否使用 LLM 改写
+        default: false
+        title: Use Llm
+      description: 是否使用 LLM 改写
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ContrastivePairsBuildResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/embedding/train:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingTrainEmbeddingModel
+    summary: 触发嵌入模型 LoRA 微调训练
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/EmbeddingTrainRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TrainResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/embedding/status:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingGetEmbeddingModelStatus
+    summary: 获取嵌入模型状态
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/EmbeddingStatusResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/intent-feedback/pending:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingListIntentFeedbackPending
+    summary: 待审核意图反馈
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        maximum: 200
+        minimum: 1
+        default: 50
+        title: Limit
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/schemas.yaml#/IntentFeedbackItem
+              title: Response List Intent Feedback Pending Api V1 Training Intent Feedback Pending Get
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/intent-feedback/approved:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingListIntentFeedbackApproved
+    summary: 已采纳的意图反馈
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: limit
+      in: query
+      required: false
+      schema:
+        type: integer
+        maximum: 500
+        minimum: 1
+        default: 100
+        title: Limit
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              type: array
+              items:
+                $ref: ../components/schemas.yaml#/IntentFeedbackItem
+              title: Response List Intent Feedback Approved Api V1 Training Intent Feedback Approved Get
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/intent-feedback/stats:
+  get:
+    tags:
+    - 训练与模型
+    operationId: trainingGetIntentFeedbackStats
+    summary: 查询意图反馈审核统计
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ReviewStats
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/training/intent-feedback/review:
+  post:
+    tags:
+    - 训练与模型
+    operationId: trainingReviewIntentFeedback
+    summary: 审核意图反馈
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: feedback_id
+      in: query
+      required: true
+      schema:
+        type: string
+        title: Feedback Id
+    - name: approve
+      in: query
+      required: true
+      schema:
+        type: boolean
+        title: Approve
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/FeedbackReceipt
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500

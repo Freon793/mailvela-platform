@@ -1,0 +1,5064 @@
+AdminCreateUserRequest:
+  properties:
+    username:
+      type: string
+      maxLength: 50
+      minLength: 3
+      pattern: ^[a-zA-Z0-9_]+$
+      title: Username
+      description: 用户名
+    email:
+      type: string
+      maxLength: 200
+      minLength: 5
+      title: Email
+      description: 电子邮箱
+    display_name:
+      anyOf:
+      - type: string
+        maxLength: 100
+      - type: 'null'
+      title: Display Name
+      description: 显示名称
+    role:
+      type: string
+      pattern: ^(admin|user)$
+      title: Role
+      description: 角色
+      default: user
+  type: object
+  required:
+  - username
+  - email
+  title: AdminCreateUserRequest
+  description: 管理员直接创建用户请求。
+AdoptionFeedbackRequest:
+  properties:
+    record_id:
+      type: integer
+      exclusiveMinimum: 0.0
+      title: Record Id
+      description: LayeredPolishResponse.record_id
+    adopted:
+      type: boolean
+      title: Adopted
+      description: 用户是否采用了系统建议的文本（包含修改后采用）
+    adopted_text:
+      anyOf:
+      - type: string
+        maxLength: 20000
+      - type: 'null'
+      title: Adopted Text
+      description: 用户最终采用的文本。与系统建议文本比较后计算编辑距离，用于区分「原样采用」与「修改后采用」。为空则无法计算编辑距离。
+    system_text:
+      anyOf:
+      - type: string
+        maxLength: 20000
+      - type: 'null'
+      title: System Text
+      description: 系统建议的最终文本（LayeredPolishResponse.final_text）。与 adopted_text 配对本计算 edit_distance_ratio。
+    rejection_reason:
+      anyOf:
+      - type: string
+        maxLength: 200
+      - type: 'null'
+      title: Rejection Reason
+      description: 拒绝原因（可空，用户选填）。
+  type: object
+  required:
+  - record_id
+  - adopted
+  title: AdoptionFeedbackRequest
+  description: '采纳结果回报 — 前端在校对完成后回报用户是否采用系统建议。
+
+
+    这是本项目"落地成效"证据链的核心来源：纯软件作品没有企业盖章件，
+
+    真实用量与采纳率是唯一可自造且可核验的外部证据。
+
+
+    回报时机：用户点击「采用」/「复制」/「放弃」，或离开页面时提交最终文本。
+
+    未回报的记录保持 adoption_status=''pending''，在统计中与"拒绝"严格区分。'
+AdoptionFeedbackResponse:
+  properties:
+    record_id:
+      type: integer
+      title: Record Id
+    adoption_status:
+      type: string
+      title: Adoption Status
+      description: 更新后的状态：adopted / edited / rejected
+    edit_distance_ratio:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Edit Distance Ratio
+      description: 归一化编辑距离 (0-1)，越小越接近系统原建议
+    message:
+      type: string
+      title: Message
+      description: 给用户的可读提示
+      default: ''
+  type: object
+  required:
+  - record_id
+  - adoption_status
+  title: AdoptionFeedbackResponse
+  description: 采纳回报结果。
+AdoptionMetricsResponse:
+  properties:
+    window_days:
+      type: integer
+      title: Window Days
+      description: 统计窗口（天）
+    total_requests:
+      type: integer
+      title: Total Requests
+      description: 窗口内请求总数
+    active_users:
+      type: integer
+      title: Active Users
+      description: 窗口内活跃用户数
+    records_with_feedback:
+      type: integer
+      title: Records With Feedback
+      description: 已回报采纳结果的记录数
+    adoption_rate:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Adoption Rate
+      description: 采纳率 = (adopted + edited) / records_with_feedback。未回报的 pending 记录不进入分母。样本量为 0 时为 None。
+    exact_adoption_rate:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Exact Adoption Rate
+      description: 原样采纳率 = adopted / records_with_feedback
+    edited_adoption_rate:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Edited Adoption Rate
+      description: 修改后采纳率 = edited / records_with_feedback
+    rejection_rate:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Rejection Rate
+      description: 拒绝率 = rejected / records_with_feedback
+    avg_edit_distance_ratio:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Avg Edit Distance Ratio
+      description: 修改后采纳样本的平均归一化编辑距离
+    route_distribution:
+      additionalProperties:
+        type: integer
+      type: object
+      title: Route Distribution
+      description: '路由模式分布：{local_only: n, local_first: n, ...}'
+    local_resolved_rate:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Local Resolved Rate
+      description: 本地路径解决率 = local_resolved=True / 总请求
+    avg_local_time_ms:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Avg Local Time Ms
+      description: 本地引擎平均耗时
+    avg_llm_time_ms:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Avg Llm Time Ms
+      description: LLM 平均耗时（仅调用过 LLM 的记录）
+    total_tokens:
+      type: integer
+      title: Total Tokens
+      description: 窗口内 token 消耗总量
+      default: 0
+    tokens_per_request:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Tokens Per Request
+      description: 单次请求平均 token
+    estimated_cost_cny:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Estimated Cost Cny
+      description: 按配置单价估算的成本（元）。单价需在设置中配置，未配置时为 None。
+    disclaimer:
+      type: string
+      title: Disclaimer
+      description: 引用限制说明。材料中引用本接口数字时必须同时转述该说明。
+      default: ''
+  type: object
+  required:
+  - window_days
+  - total_requests
+  - active_users
+  - records_with_feedback
+  title: AdoptionMetricsResponse
+  description: '采纳与路由指标汇总 — 供研究成果材料引用。
+
+
+    ⚠️ 所有数字都必须与 docs/METRICS.md 一致，且必须披露样本量：
+
+    样本量不足时（如 < 30）任何比例都不可作为结论引用。'
+AllBackendsInfo:
+  properties:
+    backends:
+      items:
+        $ref: '#/ModelInfo'
+      type: array
+      title: Backends
+      description: 三个后端（macbert/roberta/xlmr）的状态列表
+    current_training_backend:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Current Training Backend
+      description: 当前正在训练的后端（idle 时为 None）
+  type: object
+  title: AllBackendsInfo
+  description: 三后端分类器聚合状态响应。
+ApiError:
+  type: object
+  required:
+  - message
+  properties:
+    message:
+      type: string
+      description: 用户可读的原因。
+AuditLogListResponse:
+  properties:
+    items:
+      items:
+        $ref: '#/AuditLogResponse'
+      type: array
+      title: Items
+      description: 日志条目列表
+    total:
+      type: integer
+      title: Total
+      description: 总条数
+      default: 0
+  type: object
+  title: AuditLogListResponse
+  description: 审计日志列表响应。
+AuditLogResponse:
+  properties:
+    id:
+      type: integer
+      title: Id
+      description: 日志 ID
+    username:
+      type: string
+      title: Username
+      description: 操作人用户名
+    action:
+      type: string
+      title: Action
+      description: 操作类型
+    target:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Target
+      description: 操作对象
+    detail:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Detail
+      description: 操作详情
+    ip_address:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Ip Address
+      description: 客户端 IP
+    is_high_risk:
+      type: boolean
+      title: Is High Risk
+      description: 是否高危操作
+    created_at:
+      type: string
+      title: Created At
+      description: 操作时间（ISO 格式）
+  type: object
+  required:
+  - id
+  - username
+  - action
+  - is_high_risk
+  - created_at
+  title: AuditLogResponse
+  description: 审计日志条目响应。
+BulkImportError:
+  properties:
+    email:
+      type: string
+      title: Email
+      default: ''
+    reason:
+      type: string
+      title: Reason
+      default: ''
+  type: object
+  title: BulkImportError
+  description: 批量导入中的单条错误。
+BulkImportInvitesResponse:
+  properties:
+    total:
+      type: integer
+      title: Total
+      default: 0
+    created:
+      type: integer
+      title: Created
+      default: 0
+    skipped:
+      type: integer
+      title: Skipped
+      default: 0
+    invites:
+      items:
+        $ref: '#/InviteInfo'
+      type: array
+      title: Invites
+    errors:
+      items:
+        $ref: '#/BulkImportError'
+      type: array
+      title: Errors
+  type: object
+  title: BulkImportInvitesResponse
+  description: 批量导入邀请响应。
+CategoryGenConfig:
+  properties:
+    label:
+      type: string
+      title: Label
+      description: 类别名称
+    languages:
+      additionalProperties:
+        type: integer
+      type: object
+      title: Languages
+      description: '语种 → 生成条数，如 {"zh": 20, "en": 30}'
+  type: object
+  required:
+  - label
+  title: CategoryGenConfig
+  description: 单个类别的多语种生成配置。
+CategoryListResponse:
+  properties:
+    categories:
+      items:
+        $ref: '#/CategoryResponse'
+      type: array
+      title: Categories
+    label_hash:
+      type: string
+      title: Label Hash
+  type: object
+  required:
+  - categories
+  - label_hash
+  title: CategoryListResponse
+  description: 类别列表响应。
+CategoryResponse:
+  properties:
+    id:
+      type: integer
+      title: Id
+    name:
+      type: string
+      title: Name
+    intent_code:
+      type: string
+      title: Intent Code
+    color:
+      type: string
+      title: Color
+    sort_order:
+      type: integer
+      title: Sort Order
+    is_default:
+      type: boolean
+      title: Is Default
+    description:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Description
+    training_data_count:
+      type: integer
+      title: Training Data Count
+      default: 0
+    created_at:
+      type: string
+      title: Created At
+    updated_at:
+      type: string
+      title: Updated At
+  type: object
+  required:
+  - id
+  - name
+  - intent_code
+  - color
+  - sort_order
+  - is_default
+  - description
+  - created_at
+  - updated_at
+  title: CategoryResponse
+  description: 类别响应。
+CategoryStat:
+  properties:
+    label:
+      type: string
+      title: Label
+      description: 类别名称
+    count:
+      type: integer
+      title: Count
+      description: 该类别数据条数
+      default: 0
+    color:
+      type: string
+      title: Color
+      description: 前端显示颜色
+      default: '#409EFF'
+    languages:
+      additionalProperties:
+        type: integer
+      type: object
+      title: Languages
+      description: '该类别下各语种的条数，如 {"en": 8, "zh": 3}'
+  type: object
+  required:
+  - label
+  title: CategoryStat
+  description: 单个类别的数据统计。
+ChangePasswordRequest:
+  properties:
+    old_password:
+      type: string
+      minLength: 1
+      title: Old Password
+      description: 当前密码
+    new_password:
+      type: string
+      maxLength: 128
+      minLength: 8
+      title: New Password
+      description: 新密码（至少 8 位，需包含大写、小写、数字和特殊符号）
+  type: object
+  required:
+  - old_password
+  - new_password
+  title: ChangePasswordRequest
+  description: 修改密码请求。
+ChangePasswordResponse:
+  properties:
+    message:
+      type: string
+      title: Message
+      description: 操作结果消息
+  type: object
+  required:
+  - message
+  title: ChangePasswordResponse
+  description: 修改密码响应。
+ClassifyRequest:
+  properties:
+    text:
+      type: string
+      minLength: 1
+      title: Text
+      description: 待分类的邮件文本
+  type: object
+  required:
+  - text
+  title: ClassifyRequest
+  description: 邮件意图分类请求。
+ClassifyResponse:
+  properties:
+    label:
+      type: string
+      title: Label
+      description: 预测标签
+    confidence:
+      type: number
+      title: Confidence
+      description: 预测置信度 (0-1)
+    probabilities:
+      additionalProperties:
+        type: number
+      type: object
+      title: Probabilities
+      description: 各类别概率分布
+    model_used:
+      type: string
+      title: Model Used
+      description: '使用的模型: macbert / fallback / llm'
+      default: macbert
+    processing_time_ms:
+      type: number
+      title: Processing Time Ms
+      description: 推理耗时（毫秒）
+      default: 0.0
+  type: object
+  required:
+  - label
+  - confidence
+  title: ClassifyResponse
+  description: 邮件意图分类结果。
+CleanupResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 清理是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+    deleted_email_records:
+      type: integer
+      title: Deleted Email Records
+      description: 已删除邮件记录数
+      default: 0
+    freed_space_estimate:
+      type: string
+      title: Freed Space Estimate
+      description: 估计释放空间
+      default: 0 MB
+  type: object
+  required:
+  - success
+  - message
+  title: CleanupResponse
+  description: 数据清理结果。
+ClearActivityLogResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功
+    cleared:
+      type: integer
+      title: Cleared
+      description: 已清空的活动记录条数
+      default: 0
+  type: object
+  required:
+  - success
+  title: ClearActivityLogResponse
+  description: 清空活动日志响应。
+CombinedStats:
+  properties:
+    total_operations:
+      type: integer
+      title: Total Operations
+      description: 全部操作数
+      default: 0
+    total_tokens:
+      type: integer
+      title: Total Tokens
+      description: 全部 token 消耗
+      default: 0
+    estimated_cost_cny:
+      type: number
+      title: Estimated Cost Cny
+      description: 预估总成本（人民币）
+      default: 0.0
+    estimated_manual_hours:
+      type: number
+      title: Estimated Manual Hours
+      description: 估算人工耗时（小时）
+      default: 0.0
+    estimated_labor_savings_cny:
+      type: number
+      title: Estimated Labor Savings Cny
+      description: 估算节省人工成本（人民币）
+      default: 0.0
+  type: object
+  title: CombinedStats
+  description: 跨模块聚合统计。
+ContrastivePairsBuildResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+      default: ''
+    total_pairs:
+      type: integer
+      title: Total Pairs
+      description: 总对数
+      default: 0
+    by_strategy:
+      additionalProperties: true
+      type: object
+      title: By Strategy
+      description: 按策略统计
+    train_pairs:
+      type: integer
+      title: Train Pairs
+      description: 训练集对数
+      default: 0
+    val_pairs:
+      type: integer
+      title: Val Pairs
+      description: 验证集对数
+      default: 0
+    output_files:
+      items:
+        type: string
+      type: array
+      title: Output Files
+      description: 输出文件路径
+    elapsed_seconds:
+      type: number
+      title: Elapsed Seconds
+      description: 耗时（秒）
+      default: 0.0
+  type: object
+  required:
+  - success
+  title: ContrastivePairsBuildResponse
+  description: 对比学习数据构造响应。
+CostEstimateResponse:
+  properties:
+    estimated_input_tokens:
+      type: integer
+      title: Estimated Input Tokens
+      description: 预估输入 token 数
+      default: 0
+    estimated_output_tokens:
+      type: integer
+      title: Estimated Output Tokens
+      description: 预估输出 token 数
+      default: 0
+    estimated_total_tokens:
+      type: integer
+      title: Estimated Total Tokens
+      description: 预估总 token 数
+      default: 0
+    estimated_cost_cny:
+      type: number
+      title: Estimated Cost Cny
+      description: 预估费用（元）
+      default: 0.0
+    llm_call_count:
+      type: integer
+      title: Llm Call Count
+      description: 预估 LLM 调用次数（L1/L3/L4）
+      default: 0
+    text_length:
+      type: integer
+      title: Text Length
+      description: 输入文本字符数
+      default: 0
+    note:
+      type: string
+      title: Note
+      description: 预估说明
+      default: ''
+  type: object
+  title: CostEstimateResponse
+  description: 分层润色成本预估响应（打磨前参考，不执行实际 LLM 调用）。
+CreateInviteRequest:
+  properties:
+    email:
+      type: string
+      maxLength: 200
+      minLength: 5
+      title: Email
+      description: 被邀请人邮箱
+    role:
+      type: string
+      pattern: ^(admin|user)$
+      title: Role
+      description: 分配角色
+      default: user
+  type: object
+  required:
+  - email
+  title: CreateInviteRequest
+  description: 创建邀请请求。
+CreateUserResponse:
+  properties:
+    id:
+      type: integer
+      title: Id
+    username:
+      type: string
+      title: Username
+    role:
+      type: string
+      title: Role
+    display_name:
+      type: string
+      title: Display Name
+    email:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Email
+    is_active:
+      type: boolean
+      title: Is Active
+      default: true
+    created_at:
+      type: string
+      format: date-time
+      title: Created At
+      description: 创建时间
+    last_login_at:
+      anyOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+      title: Last Login At
+    temp_password:
+      type: string
+      title: Temp Password
+      description: 一次性临时密码，需立即展示给管理员并要求用户首次登录后修改
+  type: object
+  required:
+  - id
+  - username
+  - role
+  - display_name
+  - created_at
+  - temp_password
+  title: CreateUserResponse
+  description: 管理员创建用户响应 — 包含用户信息和一次性临时密码。
+CsrfToken:
+  type: object
+  required:
+  - csrf_token
+  properties:
+    csrf_token:
+      type: string
+CurrentUser:
+  type: object
+  required:
+  - id
+  - username
+  properties:
+    id:
+      type: integer
+      format: int64
+      example: 1
+    username:
+      type: string
+      example: demo
+CurriculumTrainRequest:
+  properties:
+    stages:
+      anyOf:
+      - items:
+          type: string
+        type: array
+      - type: 'null'
+      title: Stages
+      description: 训练阶段列表，默认全部
+    epochs_per_stage:
+      type: integer
+      maximum: 20.0
+      minimum: 1.0
+      title: Epochs Per Stage
+      description: 每阶段轮数
+      default: 3
+    batch_size:
+      type: integer
+      maximum: 128.0
+      minimum: 4.0
+      title: Batch Size
+      description: 每批大小
+      default: 16
+    lr:
+      type: number
+      maximum: 0.01
+      minimum: 1.0e-06
+      title: Lr
+      description: 学习率
+      default: 0.0005
+    force_cpu:
+      type: boolean
+      title: Force Cpu
+      description: 强制 CPU
+      default: false
+    base_model:
+      type: string
+      title: Base Model
+      description: 基座模型 HuggingFace ID
+      default: hfl/chinese-macbert-base
+      examples:
+      - hfl/chinese-macbert-base
+      - roberta-base
+      - xlm-roberta-base
+  type: object
+  title: CurriculumTrainRequest
+  description: 课程学习训练请求。
+DailyTrendItem:
+  properties:
+    date:
+      type: string
+      title: Date
+      description: 日期（MM-DD 格式）
+    proofread:
+      type: integer
+      title: Proofread
+      description: 校对润色模块处理量（非 translate 的全部操作）
+      default: 0
+    total:
+      type: integer
+      title: Total
+      default: 0
+    translate:
+      type: integer
+      title: Translate
+      description: AI 翻译模块处理量（operation_type 以 translate 开头）
+      default: 0
+  type: object
+  required:
+  - date
+  title: DailyTrendItem
+  description: 单日趋势数据点。
+DashboardOverviewResponse:
+  properties:
+    email:
+      $ref: '#/ModuleEmailStats'
+    combined:
+      $ref: '#/CombinedStats'
+    module_breakdown:
+      $ref: '#/ModuleBreakdown'
+      description: 模块处理量占比
+    daily_trend:
+      items:
+        $ref: '#/DailyTrendItem'
+      type: array
+      title: Daily Trend
+      description: 近30天每日趋势
+    recent_activities:
+      items:
+        $ref: '#/RecentActivity'
+      type: array
+      title: Recent Activities
+      description: 最近活动（持久化日志）
+    activity_log_size_bytes:
+      type: integer
+      title: Activity Log Size Bytes
+      description: 当前活动日志文件大小（字节）
+      default: 0
+  type: object
+  title: DashboardOverviewResponse
+  description: 数据看板总览 — 供前端 Dashboard 使用。
+DataUploadResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+      default: ''
+    imported_count:
+      type: integer
+      title: Imported Count
+      description: 成功导入条数
+      default: 0
+    skipped_count:
+      type: integer
+      title: Skipped Count
+      description: 跳过条数（格式错误）
+      default: 0
+  type: object
+  required:
+  - success
+  title: DataUploadResponse
+  description: 上传训练数据响应。
+DatabaseInfo:
+  properties:
+    connected:
+      type: boolean
+      title: Connected
+      description: MySQL 是否连接成功
+    host:
+      type: string
+      title: Host
+      description: 数据库主机
+    database:
+      type: string
+      title: Database
+      description: 数据库名称
+  type: object
+  required:
+  - connected
+  - host
+  - database
+  title: DatabaseInfo
+  description: 数据库连接信息。
+DatabaseInfoResponse:
+  properties:
+    backend:
+      type: string
+      title: Backend
+      description: 数据库后端：mysql / sqlite
+    tables:
+      items:
+        $ref: '#/TableInfo'
+      type: array
+      title: Tables
+      description: 表信息列表
+    total_size_mb:
+      type: number
+      title: Total Size Mb
+      description: 总大小（MB）
+      default: 0.0
+  type: object
+  required:
+  - backend
+  title: DatabaseInfoResponse
+  description: 数据库信息。
+DatasetPrepareResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+      default: ''
+    total:
+      type: integer
+      title: Total
+      description: 总记录数
+      default: 0
+    skipped:
+      type: integer
+      title: Skipped
+      description: 跳过的无效记录数
+      default: 0
+    splits:
+      additionalProperties: true
+      type: object
+      title: Splits
+      description: '各集合统计: {train: {count, by_label}, dev: ..., test: ...}'
+    output_files:
+      items:
+        type: string
+      type: array
+      title: Output Files
+      description: 写入的文件路径列表
+  type: object
+  required:
+  - success
+  title: DatasetPrepareResponse
+  description: 数据集准备响应。
+DeleteAllResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+      default: ''
+    deleted_count:
+      type: integer
+      title: Deleted Count
+      description: 已删除条数
+      default: 0
+    categories_cleared:
+      type: integer
+      title: Categories Cleared
+      description: 已清空类别数
+      default: 0
+  type: object
+  required:
+  - success
+  title: DeleteAllResponse
+  description: 一键删除全部数据响应。
+DeleteCategoryRequest:
+  properties:
+    label:
+      type: string
+      title: Label
+      description: 要清空的类别名称
+  type: object
+  required:
+  - label
+  title: DeleteCategoryRequest
+  description: 删除指定类别数据请求。
+DeleteCategoryResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+      default: ''
+    deleted_count:
+      type: integer
+      title: Deleted Count
+      description: 已删除条数
+      default: 0
+  type: object
+  required:
+  - success
+  title: DeleteCategoryResponse
+  description: 删除类别数据响应。
+DeleteItemRequest:
+  properties:
+    text:
+      type: string
+      title: Text
+      description: 要删除的文本内容
+    label:
+      type: string
+      title: Label
+      description: 所属类别
+  type: object
+  required:
+  - text
+  - label
+  title: DeleteItemRequest
+  description: 删除单条训练数据请求。
+DeleteUserRequest:
+  properties:
+    username_confirmation:
+      type: string
+      maxLength: 50
+      minLength: 1
+      title: Username Confirmation
+      description: 必须输入被删除用户的用户名以确认操作
+  type: object
+  required:
+  - username_confirmation
+  title: DeleteUserRequest
+  description: 删除用户请求（需二次确认）。
+DeleteUserResult:
+  type: object
+  required:
+  - message
+  - cascade_impact
+  properties:
+    message:
+      type: string
+    cascade_impact:
+      type: object
+      required:
+      - email_records
+      - invites
+      properties:
+        email_records:
+          type: integer
+        invites:
+          type: integer
+DimensionIssue:
+  properties:
+    dimension:
+      type: string
+      title: Dimension
+      description: 所属 7C 维度
+    severity:
+      type: string
+      title: Severity
+      description: 严重程度：critical/medium/minor
+    position:
+      type: string
+      title: Position
+      description: 问题所在原文片段
+      default: ''
+    description:
+      type: string
+      title: Description
+      description: 问题描述
+    suggestion:
+      type: string
+      title: Suggestion
+      description: 改进建议
+      default: ''
+  type: object
+  required:
+  - dimension
+  - severity
+  - description
+  title: DimensionIssue
+  description: 单条维度问题（仅诊断，不修改）。
+DistillationDataCollectResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+      default: ''
+    collected_count:
+      type: integer
+      title: Collected Count
+      description: 收集样本数
+      default: 0
+    from_db:
+      type: integer
+      title: From Db
+      description: 从数据库收集数
+      default: 0
+    from_logs:
+      type: integer
+      title: From Logs
+      description: 从日志收集数
+      default: 0
+    from_llm:
+      type: integer
+      title: From Llm
+      description: 从 LLM 扩增数
+      default: 0
+    output_files:
+      items:
+        type: string
+      type: array
+      title: Output Files
+      description: 输出文件路径
+    elapsed_seconds:
+      type: number
+      title: Elapsed Seconds
+      description: 耗时（秒）
+      default: 0.0
+  type: object
+  required:
+  - success
+  title: DistillationDataCollectResponse
+  description: 蒸馏数据收集响应。
+DistillationDataGenerateResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+      default: ''
+    generated_count:
+      type: integer
+      title: Generated Count
+      description: 生成样本数
+      default: 0
+    output_files:
+      items:
+        type: string
+      type: array
+      title: Output Files
+      description: 输出文件路径
+    by_error_type:
+      additionalProperties: true
+      type: object
+      title: By Error Type
+      description: 按错误类型统计
+    by_difficulty:
+      additionalProperties: true
+      type: object
+      title: By Difficulty
+      description: 按难度统计
+    elapsed_seconds:
+      type: number
+      title: Elapsed Seconds
+      description: 耗时（秒）
+      default: 0.0
+  type: object
+  required:
+  - success
+  title: DistillationDataGenerateResponse
+  description: 蒸馏数据生成响应。
+DistilledStatusResponse:
+  properties:
+    model_exists:
+      type: boolean
+      title: Model Exists
+      description: 模型文件是否存在
+      default: false
+    model_path:
+      type: string
+      title: Model Path
+      description: 模型目录路径
+      default: ''
+    size_mb:
+      type: number
+      title: Size Mb
+      description: 模型文件大小 (MB)
+      default: 0.0
+    metrics:
+      additionalProperties: true
+      type: object
+      title: Metrics
+      description: 评估指标 (BLEU/ROUGE-L)
+    last_trained_at:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Last Trained At
+      description: 最后训练时间 ISO 格式
+    training_data_count:
+      type: integer
+      title: Training Data Count
+      description: 蒸馏训练数据条数
+      default: 0
+  type: object
+  title: DistilledStatusResponse
+  description: 蒸馏模型状态。
+DistilledTrainRequest:
+  properties:
+    epochs:
+      type: integer
+      maximum: 20.0
+      minimum: 1.0
+      title: Epochs
+      description: 训练轮数
+      default: 5
+    batch_size:
+      type: integer
+      maximum: 128.0
+      minimum: 4.0
+      title: Batch Size
+      description: 批次大小
+      default: 16
+    model_name:
+      type: string
+      title: Model Name
+      description: 基座模型 (mt5-small / mt5-base)
+      default: mt5-small
+    force_cpu:
+      type: boolean
+      title: Force Cpu
+      description: 强制使用 CPU
+      default: false
+    eval_only:
+      type: boolean
+      title: Eval Only
+      description: 仅评估不训练
+      default: false
+    dry_run:
+      type: boolean
+      title: Dry Run
+      description: 试运行（不实际训练）
+      default: false
+  type: object
+  title: DistilledTrainRequest
+  description: 蒸馏校对模型训练请求。
+DownloadModelRequest:
+  properties:
+    model_key:
+      type: string
+      title: Model Key
+      description: 模型标识：macbert-base / mt5-small / bge-m3
+  type: object
+  required:
+  - model_key
+  title: DownloadModelRequest
+  description: 模型下载请求。
+DownloadModelResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 下载是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述（含路径/大小/耗时）
+  type: object
+  required:
+  - success
+  - message
+  title: DownloadModelResponse
+  description: 模型下载结果。
+EmailHistoryItem:
+  properties:
+    id:
+      type: integer
+      title: Id
+      description: 记录ID
+    operation_type:
+      type: string
+      title: Operation Type
+      description: 操作类型
+    subject:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Subject
+      description: 邮件主题
+    email_type:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Email Type
+      description: 邮件类型
+    language:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Language
+      description: 语言
+    rag_context_used:
+      type: boolean
+      title: Rag Context Used
+      description: 是否使用知识库上下文
+      default: false
+    created_at:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Created At
+      description: 创建时间
+  type: object
+  required:
+  - id
+  - operation_type
+  title: EmailHistoryItem
+  description: 邮件操作历史列表项。
+EmailStatsResponse:
+  properties:
+    total_operations:
+      type: integer
+      title: Total Operations
+      description: 总操作数
+      default: 0
+    by_type:
+      additionalProperties:
+        type: integer
+      type: object
+      title: By Type
+      description: 按操作类型分布
+    total_prompt_tokens:
+      type: integer
+      title: Total Prompt Tokens
+      description: 总 prompt token
+      default: 0
+    total_completion_tokens:
+      type: integer
+      title: Total Completion Tokens
+      description: 总 completion token
+      default: 0
+    total_tokens:
+      type: integer
+      title: Total Tokens
+      description: 总 token 消耗
+      default: 0
+    avg_processing_time_ms:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Avg Processing Time Ms
+      description: 平均处理耗时（毫秒）
+    estimated_cost_cny:
+      type: number
+      title: Estimated Cost Cny
+      description: 预估成本（人民币）
+      default: 0.0
+  type: object
+  title: EmailStatsResponse
+  description: 邮件模块统计响应。
+EmbeddingInfo:
+  properties:
+    model_path:
+      type: string
+      title: Model Path
+      description: 模型路径或 HuggingFace ID
+    device:
+      type: string
+      title: Device
+      description: 推理设备（cpu / cuda）
+    dimension:
+      type: integer
+      title: Dimension
+      description: 向量维度
+  type: object
+  required:
+  - model_path
+  - device
+  - dimension
+  title: EmbeddingInfo
+  description: Embedding 引擎信息。
+EmbeddingStatusResponse:
+  properties:
+    model_exists:
+      type: boolean
+      title: Model Exists
+      description: 基座模型是否存在
+      default: false
+    model_size_mb:
+      type: number
+      title: Model Size Mb
+      description: 模型大小 (MB)
+      default: 0.0
+    base_model:
+      type: string
+      title: Base Model
+      description: 基座模型名称
+      default: ''
+    lora_adapter_exists:
+      type: boolean
+      title: Lora Adapter Exists
+      description: LoRA 适配器是否存在
+      default: false
+    last_trained_at:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Last Trained At
+      description: 最后训练时间 ISO 格式
+  type: object
+  title: EmbeddingStatusResponse
+  description: 嵌入模型状态响应。
+EmbeddingTrainRequest:
+  properties:
+    epochs:
+      type: integer
+      maximum: 20.0
+      minimum: 1.0
+      title: Epochs
+      description: 训练轮数
+      default: 3
+    batch_size:
+      type: integer
+      maximum: 128.0
+      minimum: 4.0
+      title: Batch Size
+      description: 每批大小
+      default: 16
+    lr:
+      type: number
+      maximum: 0.01
+      minimum: 1.0e-06
+      title: Lr
+      description: 学习率
+      default: 0.0002
+    r:
+      type: integer
+      maximum: 64.0
+      minimum: 4.0
+      title: R
+      description: LoRA rank
+      default: 8
+    lora_alpha:
+      type: integer
+      maximum: 128.0
+      minimum: 4.0
+      title: Lora Alpha
+      description: LoRA alpha
+      default: 16
+    force_cpu:
+      type: boolean
+      title: Force Cpu
+      description: 强制 CPU
+      default: false
+  type: object
+  title: EmbeddingTrainRequest
+  description: 嵌入模型训练请求。
+EvalMetric:
+  properties:
+    name:
+      type: string
+      title: Name
+      description: 指标名称，如 accuracy / f1_macro / f1_开发信
+    value:
+      type: number
+      title: Value
+      description: 指标值
+      default: 0.0
+    display_value:
+      type: string
+      title: Display Value
+      description: 格式化显示值，如 '87.32%'
+      default: ''
+  type: object
+  required:
+  - name
+  title: EvalMetric
+  description: 单个评估指标。
+ExportSettingsResponse:
+  properties:
+    filename:
+      type: string
+      title: Filename
+      description: 建议文件名
+    exported_at:
+      type: string
+      title: Exported At
+      description: 导出时间 ISO 格式
+    settings:
+      $ref: '#/SettingsResponse'
+      description: 完整配置快照
+  type: object
+  required:
+  - filename
+  - exported_at
+  - settings
+  title: ExportSettingsResponse
+  description: 导出配置响应。
+FeedbackReceipt:
+  type: object
+  required:
+  - code
+  - message
+  - feedback_id
+  properties:
+    code:
+      type: integer
+    message:
+      type: string
+    feedback_id:
+      type: string
+ForceChangePasswordRequest:
+  properties:
+    new_password:
+      type: string
+      maxLength: 128
+      minLength: 8
+      title: New Password
+      description: 新密码（至少 8 位，需包含大写、小写、数字和特殊符号）
+  type: object
+  required:
+  - new_password
+  title: ForceChangePasswordRequest
+  description: '强制修改密码请求（首次登录或密码重置后）。
+
+
+    不需要旧密码，因为用户使用的是管理员分配的临时密码。'
+GPUInfo:
+  properties:
+    available:
+      type: boolean
+      title: Available
+      description: GPU 是否可用（torch.cuda.is_available()）
+    device_name:
+      type: string
+      title: Device Name
+      description: GPU 型号（如 NVIDIA RTX 5060）
+      default: ''
+    total_memory_gb:
+      type: number
+      title: Total Memory Gb
+      description: 显存大小（GB）
+      default: 0.0
+    cuda_version:
+      type: string
+      title: Cuda Version
+      description: CUDA 运行时版本
+      default: ''
+    pytorch_cuda_enabled:
+      type: boolean
+      title: Pytorch Cuda Enabled
+      description: PyTorch 是否编译了 CUDA 支持
+      default: false
+  type: object
+  required:
+  - available
+  title: GPUInfo
+  description: GPU 硬件信息。
+GenDetail:
+  properties:
+    label:
+      type: string
+      title: Label
+      description: 类别
+      default: ''
+    language:
+      type: string
+      title: Language
+      description: 语种代码，如 zh / en
+      default: ''
+    requested:
+      type: integer
+      title: Requested
+      description: 请求生成条数
+      default: 0
+    generated:
+      type: integer
+      title: Generated
+      description: 实际生成条数
+      default: 0
+    reason:
+      type: string
+      title: Reason
+      description: '失败原因: seed_insufficient / error / ok'
+      default: ''
+  type: object
+  title: GenDetail
+  description: 单批次生成明细。
+GenerateDataRequest:
+  properties:
+    categories:
+      items:
+        $ref: '#/CategoryGenConfig'
+      type: array
+      title: Categories
+      description: 按类别和语种的生成配置列表
+    task_id:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Task Id
+      description: 生成任务 ID，提供时写入专属日志文件供前端轮询
+  type: object
+  title: GenerateDataRequest
+  description: LLM 生成训练数据请求（多语种）。
+GenerateDataResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+      default: ''
+    generated_count:
+      type: integer
+      title: Generated Count
+      description: 成功生成条数
+      default: 0
+    labels_generated:
+      items:
+        type: string
+      type: array
+      title: Labels Generated
+      description: 实际生成的类别
+    details:
+      items:
+        $ref: '#/GenDetail'
+      type: array
+      title: Details
+      description: 按类别/语种的生成明细
+    token_usage:
+      anyOf:
+      - additionalProperties: true
+        type: object
+      - type: 'null'
+      title: Token Usage
+      description: 'Token 消耗汇总: { prompt_tokens, completion_tokens, total_tokens, estimated_cost_cny }'
+  type: object
+  required:
+  - success
+  title: GenerateDataResponse
+  description: 生成训练数据响应。
+GenerateProofreadDataRequest:
+  properties:
+    source:
+      type: string
+      pattern: ^(terminology|all)$
+      title: Source
+      description: '数据来源: terminology（术语库规则，无需LLM）/ all（全部来源）'
+      default: terminology
+    layer:
+      anyOf:
+      - type: string
+        pattern: ^(L1|L2|L3|L4)?$
+      - type: 'null'
+      title: Layer
+      description: '目标层级: L1/L2/L3/L4（不填则生成全部可用层级）'
+    count:
+      anyOf:
+      - type: integer
+        maximum: 1000.0
+        minimum: 10.0
+      - type: 'null'
+      title: Count
+      description: LLM 生成目标邮件数（仅影响 L1/L3，10-1000，不填使用默认值）
+  type: object
+  title: GenerateProofreadDataRequest
+  description: PEFT 校对训练数据生成请求。
+GenerateProofreadDataResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+      default: ''
+    task_id:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Task Id
+      description: 异步任务 ID
+    records_generated:
+      type: integer
+      title: Records Generated
+      description: 生成的数据条数
+      default: 0
+  type: object
+  required:
+  - success
+  title: GenerateProofreadDataResponse
+  description: 训练数据生成结果。
+GibberishSettings:
+  properties:
+    detection_enabled:
+      type: boolean
+      title: Detection Enabled
+      description: 总开关：关闭后跳过全部乱码检测
+      default: true
+    compression_threshold:
+      type: number
+      maximum: 0.95
+      minimum: 0.5
+      title: Compression Threshold
+      description: zlib 压缩比阈值：高于此值视为疑似随机文本
+      default: 0.7
+    entropy_max:
+      type: number
+      maximum: 8.0
+      minimum: 3.0
+      title: Entropy Max
+      description: 字符香农熵上限（bits/char）：高于此值视为疑似随机文本
+      default: 5.5
+    vowel_ratio_min:
+      type: number
+      maximum: 0.3
+      minimum: 0.0
+      title: Vowel Ratio Min
+      description: 拉丁元音占比下限：低于此值可能全辅音乱敲
+      default: 0.1
+    vowel_ratio_max:
+      type: number
+      maximum: 1.0
+      minimum: 0.7
+      title: Vowel Ratio Max
+      description: 拉丁元音占比上限：高于此值可能全元音乱敲
+      default: 0.88
+    max_consecutive_consonants:
+      type: integer
+      maximum: 15.0
+      minimum: 4.0
+      title: Max Consecutive Consonants
+      description: 最长连续辅音：超过此值可能是乱敲
+      default: 7
+    bigram_min_ratio:
+      type: number
+      maximum: 0.6
+      minimum: 0.15
+      title: Bigram Min Ratio
+      description: 常见英文 bigram 占比下限（多词文本）
+      default: 0.35
+    short_text_bigram_min:
+      type: number
+      maximum: 0.7
+      minimum: 0.2
+      title: Short Text Bigram Min
+      description: 常见英文 bigram 占比下限（短文本 <4 词）
+      default: 0.45
+    score_threshold:
+      type: number
+      maximum: 0.8
+      minimum: 0.3
+      title: Score Threshold
+      description: 综合乱码得分阈值：超过此值判定为乱码
+      default: 0.5
+  type: object
+  title: GibberishSettings
+  description: 输入质量检测设置 — 在 LLM 调用前拦截乱码/无意义输入。
+HealthComponentStatus:
+  properties:
+    name:
+      type: string
+      title: Name
+      description: 组件名称
+    status:
+      type: string
+      title: Status
+      description: 状态：ok / warning / error
+    detail:
+      type: string
+      title: Detail
+      description: 状态详情
+      default: ''
+  type: object
+  required:
+  - name
+  - status
+  title: HealthComponentStatus
+  description: 单个组件的健康状态。
+HealthResponse:
+  properties:
+    overall:
+      type: string
+      title: Overall
+      description: 整体状态：healthy / degraded / unhealthy
+    timestamp:
+      type: string
+      title: Timestamp
+      description: 检查时间 ISO 格式
+    components:
+      items:
+        $ref: '#/HealthComponentStatus'
+      type: array
+      title: Components
+      description: 各组件状态
+    stats:
+      additionalProperties: true
+      type: object
+      title: Stats
+      description: 统计信息（Token 消耗、记录数等）
+  type: object
+  required:
+  - overall
+  - timestamp
+  title: HealthResponse
+  description: 系统健康检查汇总。
+HttpError:
+  type: object
+  description: 框架生成的错误响应；字段可随部署的错误页配置变化。
+  properties:
+    status:
+      type: integer
+      format: int32
+    error:
+      type: string
+    path:
+      type: string
+ImportSettingsRequest:
+  properties:
+    settings:
+      $ref: '#/SettingsImportPayload'
+      description: 从导出文件读取的完整配置
+    overwrite_secrets:
+      type: boolean
+      title: Overwrite Secrets
+      description: 是否覆盖 API Key 和数据库密码等敏感字段
+      default: false
+    confirm_overwrite:
+      type: boolean
+      title: Confirm Overwrite
+      description: 确认覆盖敏感字段（当 overwrite_secrets=true 时必须设为 true）
+      default: false
+  type: object
+  required:
+  - settings
+  title: ImportSettingsRequest
+  description: 导入配置请求。
+ImportSettingsResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 导入是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+    updated_sections:
+      items:
+        type: string
+      type: array
+      title: Updated Sections
+      description: 已更新的配置分类
+  type: object
+  required:
+  - success
+  - message
+  title: ImportSettingsResponse
+  description: 导入配置响应。
+IntentFeedbackItem:
+  properties:
+    id:
+      type: string
+      title: Id
+    email_text:
+      type: string
+      title: Email Text
+    original_intent:
+      type: string
+      title: Original Intent
+    corrected_intent:
+      type: string
+      title: Corrected Intent
+    original_confidence:
+      type: number
+      title: Original Confidence
+    user_id:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      title: User Id
+    status:
+      type: string
+      title: Status
+    created_at:
+      type: string
+      title: Created At
+    reviewed_at:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Reviewed At
+    reviewed_by:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      title: Reviewed By
+  type: object
+  required:
+  - id
+  - email_text
+  - original_intent
+  - corrected_intent
+  - original_confidence
+  - status
+  - created_at
+  title: IntentFeedbackItem
+IntentFeedbackRequest:
+  properties:
+    email_text:
+      type: string
+      maxLength: 10000
+      minLength: 10
+      title: Email Text
+    original_intent:
+      type: string
+      maxLength: 50
+      minLength: 1
+      title: Original Intent
+    corrected_intent:
+      type: string
+      maxLength: 50
+      minLength: 1
+      title: Corrected Intent
+    original_confidence:
+      type: number
+      maximum: 1.0
+      minimum: 0.0
+      title: Original Confidence
+  type: object
+  required:
+  - email_text
+  - original_intent
+  - corrected_intent
+  - original_confidence
+  title: IntentFeedbackRequest
+  description: Intent classification feedback - user correction of system classification.
+InviteInfo:
+  properties:
+    id:
+      type: integer
+      title: Id
+    token:
+      type: string
+      title: Token
+    email:
+      type: string
+      title: Email
+    role:
+      type: string
+      title: Role
+    created_at:
+      type: string
+      format: date-time
+      title: Created At
+    expires_at:
+      type: string
+      format: date-time
+      title: Expires At
+    is_used:
+      type: boolean
+      title: Is Used
+      default: false
+    used_at:
+      anyOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+      title: Used At
+    inviter_name:
+      type: string
+      title: Inviter Name
+      default: ''
+    email_sent:
+      type: boolean
+      title: Email Sent
+      default: false
+    message:
+      type: string
+      title: Message
+      default: ''
+  type: object
+  required:
+  - id
+  - token
+  - email
+  - role
+  - created_at
+  - expires_at
+  title: InviteInfo
+  description: 邀请信息。
+InviteListResponse:
+  properties:
+    invites:
+      items:
+        $ref: '#/InviteInfo'
+      type: array
+      title: Invites
+      description: 邀请列表
+    total:
+      type: integer
+      title: Total
+      description: 邀请总数
+  type: object
+  required:
+  - invites
+  - total
+  title: InviteListResponse
+  description: 邀请列表响应。
+InviteValidationResponse:
+  properties:
+    valid:
+      type: boolean
+      title: Valid
+    email:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Email
+    role:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Role
+    message:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Message
+  type: object
+  required:
+  - valid
+  title: InviteValidationResponse
+  description: 邀请 Token 验证响应。
+KBDeleteRequest:
+  properties:
+    relative_path:
+      type: string
+      maxLength: 500
+      title: Relative Path
+      description: 文档在知识库目录下的相对路径
+  type: object
+  required:
+  - relative_path
+  title: KBDeleteRequest
+  description: 文档删除请求。
+KBDocument:
+  properties:
+    name:
+      type: string
+      title: Name
+      description: 文件名（原始文件名）
+    stored_name:
+      type: string
+      title: Stored Name
+      description: 存储文件名（UUID）
+      default: ''
+    relative_path:
+      type: string
+      title: Relative Path
+      description: 相对路径
+    size_bytes:
+      type: integer
+      title: Size Bytes
+      description: 文件大小（字节）
+      default: 0
+    size_display:
+      type: string
+      title: Size Display
+      description: 文件大小（可读）
+      default: ''
+    updated_at:
+      type: string
+      title: Updated At
+      description: 最后修改时间
+      default: ''
+  type: object
+  required:
+  - name
+  - relative_path
+  title: KBDocument
+  description: 知识库单个文档信息。
+KBOperationResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 操作是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+  type: object
+  required:
+  - success
+  - message
+  title: KBOperationResponse
+  description: 知识库操作响应（删除/上传等通用操作）。
+KBUploadResponse:
+  properties:
+    filename:
+      type: string
+      title: Filename
+      description: 原始文件名（供用户识别）
+    stored_name:
+      type: string
+      title: Stored Name
+      description: 存储文件名（UUID，供内部引用）
+      default: ''
+    relative_path:
+      type: string
+      title: Relative Path
+      description: 相对路径
+    size_bytes:
+      type: integer
+      title: Size Bytes
+      description: 文件大小（字节）
+      default: 0
+    size_display:
+      type: string
+      title: Size Display
+      description: 文件大小（可读）
+      default: ''
+  type: object
+  required:
+  - filename
+  - relative_path
+  title: KBUploadResponse
+  description: 文档上传结果。
+KnowledgeBaseInfo:
+  properties:
+    index_loaded:
+      type: boolean
+      title: Index Loaded
+      description: FAISS 索引是否已加载
+    total_chunks:
+      type: integer
+      title: Total Chunks
+      description: 已索引文本分块总数
+      default: 0
+    index_dir:
+      type: string
+      title: Index Dir
+      description: 索引存储目录
+  type: object
+  required:
+  - index_loaded
+  - index_dir
+  title: KnowledgeBaseInfo
+  description: 知识库状态信息。
+LLMInfo:
+  properties:
+    model:
+      type: string
+      title: Model
+      description: 当前使用的模型名称
+    base_url:
+      type: string
+      title: Base Url
+      description: API 地址
+    configured:
+      type: boolean
+      title: Configured
+      description: API Key 是否已配置
+  type: object
+  required:
+  - model
+  - base_url
+  - configured
+  title: LLMInfo
+  description: 大模型 API 配置信息。
+LLMSettings:
+  properties:
+    api_key:
+      type:
+      - string
+      - 'null'
+      enum:
+      - '****'
+      - null
+      readOnly: true
+      description: 已配置时仅返回掩码。
+    base_url:
+      type: string
+      title: Base Url
+      description: API 地址
+      default: ''
+    model:
+      type: string
+      title: Model
+      description: 模型名称
+      default: ''
+    model_backup:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Model Backup
+      description: 备用 API 模型名称（空=与主模型相同）
+    provider_name:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Provider Name
+      description: 主服务商显示名称（自定义，不在预设中时由用户指定）
+    provider_name_backup:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Provider Name Backup
+      description: 备用服务商显示名称
+    api_key_backup:
+      type:
+      - string
+      - 'null'
+      enum:
+      - '****'
+      - null
+      readOnly: true
+      description: 已配置时仅返回掩码。
+    base_url_backup:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Base Url Backup
+      description: 备用 API 地址（空=与主 Key 同地址）
+    token_input_price:
+      type: number
+      maximum: 1000.0
+      minimum: 0.0
+      title: Token Input Price
+      description: 缓存未命中输入 Token 单价（元/百万 tokens）
+      default: 1.0
+    token_output_price:
+      type: number
+      maximum: 1000.0
+      minimum: 0.0
+      title: Token Output Price
+      description: 输出 Token 单价（元/百万 tokens）
+      default: 2.0
+    token_cache_hit_price:
+      type: number
+      maximum: 1000.0
+      minimum: 0.0
+      title: Token Cache Hit Price
+      description: 缓存命中输入 Token 单价（元/百万 tokens）
+      default: 0.4
+  type: object
+  title: LLMSettings
+  description: LLM / AI 模型配置。
+LLMSettingsInput:
+  properties:
+    api_key:
+      type:
+      - string
+      - 'null'
+      writeOnly: true
+      description: 仅在修改凭据时提交。
+    base_url:
+      type: string
+      title: Base Url
+      description: API 地址
+      default: ''
+    model:
+      type: string
+      title: Model
+      description: 模型名称
+      default: ''
+    model_backup:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Model Backup
+      description: 备用 API 模型名称（空=与主模型相同）
+    provider_name:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Provider Name
+      description: 主服务商显示名称（自定义，不在预设中时由用户指定）
+    provider_name_backup:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Provider Name Backup
+      description: 备用服务商显示名称
+    api_key_backup:
+      type:
+      - string
+      - 'null'
+      writeOnly: true
+      description: 仅在修改凭据时提交。
+    base_url_backup:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Base Url Backup
+      description: 备用 API 地址（空=与主 Key 同地址）
+    token_input_price:
+      type: number
+      maximum: 1000.0
+      minimum: 0.0
+      title: Token Input Price
+      description: 缓存未命中输入 Token 单价（元/百万 tokens）
+      default: 1.0
+    token_output_price:
+      type: number
+      maximum: 1000.0
+      minimum: 0.0
+      title: Token Output Price
+      description: 输出 Token 单价（元/百万 tokens）
+      default: 2.0
+    token_cache_hit_price:
+      type: number
+      maximum: 1000.0
+      minimum: 0.0
+      title: Token Cache Hit Price
+      description: 缓存命中输入 Token 单价（元/百万 tokens）
+      default: 0.4
+  type: object
+  title: LLMSettings
+  description: LLM / AI 模型配置。
+LayeredPolishRequest:
+  properties:
+    draft_text:
+      type: string
+      maxLength: 10000
+      minLength: 1
+      title: Draft Text
+      description: 待润色的邮件草稿
+    language:
+      type: string
+      title: Language
+      description: 邮件语种：en / zh-CN / es / ja / ru / auto（自动检测）
+      default: en
+    base_model:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Base Model
+      description: 指定校对基座模型 HuggingFace ID（为空则根据 language 自动选择）
+    target_market:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Target Market
+      description: 目标市场（用于 L4 文化适配）：Germany / Japan / Middle East / Southeast Asia
+    enabled_levels:
+      items:
+        type: string
+      type: array
+      title: Enabled Levels
+      description: 启用的处理层级，默认 L1+L2+L3（不含 L4）
+      default:
+      - L1
+      - L2
+      - L3
+    industry:
+      type: string
+      maxLength: 200
+      title: Industry
+      description: 行业领域，用于 prompt 上下文注入（最多 200 字符）
+      default: tools & measuring instruments
+    intent_hint:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Intent Hint
+      description: 意图提示：outreach/inquiry_reply/quotation/order_confirm/payment_reminder/shipping_notice/complaint_reply。若为
+        None 且 auto_detect_intent=True，则自动检测。
+    auto_detect_intent:
+      type: boolean
+      title: Auto Detect Intent
+      description: 是否自动检测邮件意图（调用本地分类器，零 API 成本）
+      default: true
+  type: object
+  required:
+  - draft_text
+  title: LayeredPolishRequest
+  description: 分层润色请求 — 支持 L1→L2→L3→L4 逐层校对与润色。
+LayeredPolishResponse:
+  description: 分层润色响应 — 包含各层处理结果、7C 评分和最终文本。
+  properties:
+    original_text:
+      description: 原始文本
+      title: Original Text
+      type: string
+    final_text:
+      description: 最终文本（经过所有启用层级处理后）
+      title: Final Text
+      type: string
+    language_detected:
+      description: 检测到的语种
+      title: Language Detected
+      type: string
+    levels:
+      description: 各层处理结果
+      items:
+        $ref: '#/LevelResult'
+      title: Levels
+      type: array
+    total_issues_found:
+      default: 0
+      description: 发现的问题总数
+      title: Total Issues Found
+      type: integer
+    scores_before:
+      anyOf:
+      - $ref: '#/SevenCScores'
+      - type: 'null'
+      default: null
+      description: 处理前 7C 评分
+    scores_after:
+      anyOf:
+      - $ref: '#/SevenCScores'
+      - type: 'null'
+      default: null
+      description: 处理后 7C 评分
+    overall_grade:
+      default: N/A
+      description: 综合评级：A/B/C/D/E
+      title: Overall Grade
+      type: string
+    pipeline_summary:
+      default: ''
+      description: 处理流水线总体小结
+      title: Pipeline Summary
+      type: string
+    correction_id:
+      default: ''
+      description: 校对结果唯一ID，供反馈关联。前端可据此提交用户修正。
+      title: Correction Id
+      type: string
+    record_id:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      default: null
+      description: 本次请求在 email_records 中的记录 ID，供前端回报采纳结果。调用 POST /proofread/adoption-feedback 时回传该 ID。持久化失败或流式响应时可能为
+        None。
+      title: Record Id
+    route_mode:
+      default: unknown
+      description: 本次请求的分层路由结果：local_only=纯本地解决（未调用 LLM）/ local_first=本地优先且需升级 / llm_only=直接调用 LLM / unknown=未记录。用于统计本地路径的命中比例与
+        LLM 触发率。
+      title: Route Mode
+      type: string
+    local_resolved:
+      default: false
+      description: 本次是否由本地路径（规则/小模型）解决而未调用 LLM。
+      title: Local Resolved
+      type: boolean
+    warnings:
+      description: 本次处理的降级告警（如 LLM 主备 Key 均不可用、已回退到本地规则引擎等）。非空时前端应展示醒目提示，提醒用户结果可能不完整。
+      items:
+        type: string
+      title: Warnings
+      type: array
+    intent_detected:
+      anyOf:
+      - type: string
+      - type: 'null'
+      default: null
+      description: 检测到的邮件意图代码：outreach/inquiry_reply/quotation/order_confirm/payment_reminder/shipping_notice/complaint_reply
+      title: Intent Detected
+    intent_confidence:
+      anyOf:
+      - type: number
+      - type: 'null'
+      default: null
+      description: 意图分类置信度 (0-1)
+      title: Intent Confidence
+    intent_adaptations:
+      description: 意图驱动的自动调整说明（如 'L4 skipped for urgent email'）
+      items:
+        type: string
+      title: Intent Adaptations
+      type: array
+    overall_intent_weighted:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      default: null
+      description: 意图加权的 7C 综合评分（0-100）。根据意图动态调整 7C 权重后计算，与 overall 固定权重评分对比可体现意图对评分的影响。仅在意图检测成功且 L3 评分存在时填充。
+      title: Overall Intent Weighted
+    level_timings:
+      additionalProperties:
+        type: integer
+      description: 各层处理耗时（毫秒），键为层级名（pre_scan/L1/L2/L3/L4），值为耗时毫秒数。用于前端流水线可视化渲染。
+      title: Level Timings
+      type: object
+    pipeline_total_time_ms:
+      default: 0
+      description: 流水线总耗时（毫秒），含所有层级处理时间。
+      title: Pipeline Total Time Ms
+      type: integer
+    pipeline_mode:
+      default: standard
+      description: 流水线执行模式：standard=分层流水线，single_pass=单遍合并调用（L1+L3+L4 一次完成）。前端据此决定流水线可视化的节点形态。
+      title: Pipeline Mode
+      type: string
+    pre_scan_report:
+      anyOf:
+      - additionalProperties: true
+        type: object
+      - type: 'null'
+      default: null
+      description: 本地 LoRA 适配器预扫描报告，包含各层检测到的可疑问题。当 PROOFREAD_LORA_ENABLED=false 或适配器不可用时为 null。
+      title: Pre Scan Report
+    pre_scan_time_ms:
+      default: 0
+      description: 预检测耗时（毫秒），0 表示未执行预检测。
+      title: Pre Scan Time Ms
+      type: integer
+    pre_scan_accuracy:
+      anyOf:
+      - additionalProperties: true
+        type: object
+      - type: 'null'
+      default: null
+      description: 预检测命中率统计：hits/misses/false_positives/precision/recall。仅当预检测执行且 LLM 返回了可对照的修正结果时填充。
+      title: Pre Scan Accuracy
+    token_saved_estimate:
+      default: 0
+      description: 根据预检测命中数估算节省的 LLM token 数，用于量化降本效果。
+      title: Token Saved Estimate
+      type: integer
+    rag_references:
+      description: RAG 知识库检索结果（参考来源），每条含 source_file/score/text。为空列表表示未启用 RAG 或无匹配结果。
+      items:
+        additionalProperties: true
+        type: object
+      title: Rag References
+      type: array
+    rag_context_used:
+      default: false
+      description: L3 润色是否注入了知识库参考上下文。
+      title: Rag Context Used
+      type: boolean
+  required:
+  - original_text
+  - final_text
+  - language_detected
+  title: LayeredPolishResponse
+  type: object
+LevelResult:
+  description: 单层处理结果。
+  properties:
+    level:
+      description: 层级标识：L1/L2/L3/L4
+      title: Level
+      type: string
+    status:
+      default: completed
+      description: 执行状态：completed/skipped/failed
+      title: Status
+      type: string
+    output_text:
+      default: ''
+      description: 该层处理后的文本
+      title: Output Text
+      type: string
+    issues:
+      description: 该层发现的问题列表
+      items:
+        $ref: '#/ProofreadingIssue'
+      title: Issues
+      type: array
+    issues_count:
+      default: 0
+      description: 问题数量
+      title: Issues Count
+      type: integer
+    scores_before:
+      anyOf:
+      - $ref: '#/SevenCScores'
+      - type: 'null'
+      default: null
+      description: 该层处理前评分
+    scores_after:
+      anyOf:
+      - $ref: '#/SevenCScores'
+      - type: 'null'
+      default: null
+      description: 该层处理后评分
+    summary:
+      default: ''
+      description: 该层处理小结
+      title: Summary
+      type: string
+  required:
+  - level
+  title: LevelResult
+  type: object
+LocalModelsSettings:
+  properties:
+    lang_detect_enabled:
+      type: boolean
+      title: Lang Detect Enabled
+      description: 语种感知路由总开关：关闭后回退到单一模型
+      default: true
+    edit_tagger_enabled:
+      type: boolean
+      title: Edit Tagger Enabled
+      description: Edit-Tagger 预修正开关（规则引擎，零 LLM 成本）
+      default: true
+    multilingual_rules_enabled:
+      type: boolean
+      title: Multilingual Rules Enabled
+      description: 多语言规则引擎开关（LanguageTool 理念融合，零 LLM 成本）
+      default: true
+    classifier_enabled:
+      type: boolean
+      title: Classifier Enabled
+      description: 是否启用本地分类器：关闭后全部使用 LLM 分类
+      default: true
+    classifier_confidence_threshold:
+      type: number
+      maximum: 1.0
+      minimum: 0.0
+      title: Classifier Confidence Threshold
+      description: MacBERT 置信度阈值：低于此值时回退到 LLM 判断
+      default: 0.5
+    classifier_model_path:
+      type: string
+      title: Classifier Model Path
+      description: MacBERT 微调分类器模型路径
+      default: ./models/macbert-email-classifier
+    classifier_max_length:
+      type: integer
+      maximum: 1024.0
+      minimum: 128.0
+      title: Classifier Max Length
+      description: MacBERT 最大 Token 长度
+      default: 512
+    classifier_base_model_path:
+      type: string
+      title: Classifier Base Model Path
+      description: MacBERT 基座模型路径
+      default: ./models/macbert-base
+    classifier_use_gpu:
+      type: boolean
+      title: Classifier Use Gpu
+      description: GPU 推理加速：使用 CUDA GPU 大幅降低延迟（需 NVIDIA GPU）
+      default: true
+    classifier_use_fp16:
+      type: boolean
+      title: Classifier Use Fp16
+      description: FP16 半精度：GPU 模式下使用 float16 再提速 1.5-2x，分类任务精度无损
+      default: true
+    classifier_use_compile:
+      type: boolean
+      title: Classifier Use Compile
+      description: torch.compile 加速：PyTorch 2.x JIT 编译，需 Triton 库支持
+      default: true
+    roberta_enabled:
+      type: boolean
+      title: Roberta Enabled
+      description: 是否启用 RoBERTa 英文分类器
+      default: true
+    roberta_confidence_threshold:
+      type: number
+      maximum: 1.0
+      minimum: 0.0
+      title: Roberta Confidence Threshold
+      description: RoBERTa 置信度阈值
+      default: 0.5
+    roberta_model_path:
+      type: string
+      title: Roberta Model Path
+      description: RoBERTa 基座模型路径
+      default: ./models/roberta-base
+    roberta_classifier_path:
+      type: string
+      title: Roberta Classifier Path
+      description: RoBERTa 微调分类器模型路径
+      default: ./models/roberta-email-classifier
+    roberta_max_length:
+      type: integer
+      maximum: 1024.0
+      minimum: 128.0
+      title: Roberta Max Length
+      description: RoBERTa 最大 Token 长度
+      default: 512
+    roberta_use_gpu:
+      type: boolean
+      title: Roberta Use Gpu
+      description: RoBERTa GPU 推理加速
+      default: true
+    roberta_use_fp16:
+      type: boolean
+      title: Roberta Use Fp16
+      description: RoBERTa FP16 半精度
+      default: true
+    roberta_use_compile:
+      type: boolean
+      title: Roberta Use Compile
+      description: RoBERTa torch.compile 加速
+      default: true
+    xlmr_enabled:
+      type: boolean
+      title: Xlmr Enabled
+      description: 是否启用 XLM-RoBERTa 多语种分类器
+      default: true
+    xlmr_confidence_threshold:
+      type: number
+      maximum: 1.0
+      minimum: 0.0
+      title: Xlmr Confidence Threshold
+      description: XLM-RoBERTa 置信度阈值
+      default: 0.5
+    xlmr_model_path:
+      type: string
+      title: Xlmr Model Path
+      description: XLM-RoBERTa 基座模型路径
+      default: ./models/xlm-roberta-base
+    xlmr_classifier_path:
+      type: string
+      title: Xlmr Classifier Path
+      description: XLM-RoBERTa 微调分类器模型路径
+      default: ./models/xlm-roberta-email-classifier
+    xlmr_max_length:
+      type: integer
+      maximum: 1024.0
+      minimum: 128.0
+      title: Xlmr Max Length
+      description: XLM-RoBERTa 最大 Token 长度
+      default: 512
+    xlmr_use_gpu:
+      type: boolean
+      title: Xlmr Use Gpu
+      description: XLM-RoBERTa GPU 推理加速
+      default: true
+    xlmr_use_fp16:
+      type: boolean
+      title: Xlmr Use Fp16
+      description: XLM-RoBERTa FP16 半精度
+      default: true
+    xlmr_use_compile:
+      type: boolean
+      title: Xlmr Use Compile
+      description: XLM-RoBERTa torch.compile 加速
+      default: true
+    proofread_enabled:
+      type: boolean
+      title: Proofread Enabled
+      description: 是否启用本地预检测：关闭后 LLM 自行盲搜全部问题
+      default: true
+    proofread_lora_dir:
+      type: string
+      title: Proofread Lora Dir
+      description: LoRA 适配器存储目录
+      default: ./models/
+    proofread_preload:
+      items:
+        type: string
+      type: array
+      title: Proofread Preload
+      description: 启动时预加载的 adapter 名称列表，空=按需加载
+  type: object
+  title: LocalModelsSettings
+  description: '本地模型设置 — 语种感知多模型路由（MacBERT/RoBERTa/XLM-R）+ PEFT LoRA 校对预检测。
+
+
+    语种感知路由按语种自动选择最优分类器：
+
+    - 中文 → MacBERT（微调完成，F1 较高）
+
+    - 英文 → RoBERTa（微调完成）
+
+    - 其他语种（es/ja/ru/fr/de/pt/ar）→ XLM-RoBERTa（微调完成）
+
+    共同服务于"本地推理降本增效"目标。'
+LogLinesResponse:
+  properties:
+    lines:
+      items:
+        type: string
+      type: array
+      title: Lines
+      description: 日志行列表
+    total_lines:
+      type: integer
+      title: Total Lines
+      description: 日志文件总行数
+      default: 0
+    file_size_bytes:
+      type: integer
+      title: File Size Bytes
+      description: 日志文件大小（字节）
+      default: 0
+  type: object
+  title: LogLinesResponse
+  description: 应用日志行响应 — 供前端日志查看器使用。
+LoginRequest:
+  type: object
+  required:
+  - username
+  - password
+  properties:
+    username:
+      type: string
+      minLength: 1
+      maxLength: 64
+      example: demo
+    password:
+      type: string
+      minLength: 1
+      writeOnly: true
+      format: password
+      description: UTF-8 编码后最多 72 字节。
+LoginStatus:
+  type: object
+  required:
+  - remaining_attempts
+  - is_locked
+  - lock_remaining_seconds
+  properties:
+    remaining_attempts:
+      type: integer
+    is_locked:
+      type: boolean
+    lock_remaining_seconds:
+      type: integer
+Message:
+  type: object
+  required:
+  - message
+  properties:
+    message:
+      type: string
+ModelDownloadItem:
+  properties:
+    key:
+      type: string
+      title: Key
+      description: 模型展示键
+    model_id:
+      type: string
+      title: Model Id
+      description: HF/ModelScope 模型 ID
+    status:
+      type: string
+      title: Status
+      description: 下载状态：pending/downloading/ready/failed
+    progress:
+      type: number
+      title: Progress
+      description: 下载进度（0-1）
+      default: 0.0
+    required:
+      type: boolean
+      title: Required
+      description: 是否启动必需模型
+      default: true
+    error:
+      type: string
+      title: Error
+      description: 下载失败错误信息
+      default: ''
+  type: object
+  required:
+  - key
+  - model_id
+  - status
+  title: ModelDownloadItem
+  description: 单个基座模型下载状态。
+ModelDownloadOverall:
+  properties:
+    total:
+      type: integer
+      title: Total
+      description: 必需模型总数
+      default: 0
+    ready:
+      type: integer
+      title: Ready
+      description: 已就绪数量
+      default: 0
+    downloading:
+      type: integer
+      title: Downloading
+      description: 下载中数量
+      default: 0
+    pending:
+      type: integer
+      title: Pending
+      description: 待下载数量
+      default: 0
+    failed:
+      type: integer
+      title: Failed
+      description: 下载失败数量
+      default: 0
+    ready_ratio:
+      type: number
+      title: Ready Ratio
+      description: 就绪比例（0-1）
+      default: 0.0
+    models_ready:
+      type: boolean
+      title: Models Ready
+      description: 是否全部就绪
+      default: false
+    auto_download:
+      type: boolean
+      title: Auto Download
+      description: 是否启用启动自动下载
+      default: true
+  type: object
+  title: ModelDownloadOverall
+  description: 基座模型下载整体进度。
+ModelDownloadStatusResponse:
+  properties:
+    models:
+      items:
+        $ref: '#/ModelDownloadItem'
+      type: array
+      title: Models
+      description: 各模型状态
+    overall:
+      $ref: '#/ModelDownloadOverall'
+      description: 整体进度
+    total:
+      type: integer
+      title: Total
+      description: 总条数
+      default: 0
+  type: object
+  title: ModelDownloadStatusResponse
+  description: 基座模型下载状态响应。
+ModelInfo:
+  properties:
+    model_exists:
+      type: boolean
+      title: Model Exists
+      description: 模型文件是否存在
+      default: false
+    model_path:
+      type: string
+      title: Model Path
+      description: 模型路径
+      default: ''
+    labels:
+      items:
+        type: string
+      type: array
+      title: Labels
+      description: 分类标签列表
+    status:
+      type: string
+      title: Status
+      description: '状态: trained / not_trained / training / failed'
+      default: unknown
+    last_trained_at:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Last Trained At
+      description: 最后训练时间 ISO 格式
+    training_duration_seconds:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Training Duration Seconds
+      description: 训练耗时（秒）
+    epochs_trained:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      title: Epochs Trained
+      description: 训练轮数
+    metrics:
+      items:
+        $ref: '#/EvalMetric'
+      type: array
+      title: Metrics
+      description: 评估指标列表
+    confusion_matrix:
+      anyOf:
+      - items:
+          items:
+            type: integer
+          type: array
+        type: array
+      - type: 'null'
+      title: Confusion Matrix
+      description: 混淆矩阵
+  type: object
+  title: ModelInfo
+  description: 模型状态信息。
+ModelRollbackResult:
+  type: object
+  required:
+  - success
+  - message
+  properties:
+    success:
+      type: boolean
+    message:
+      type: string
+ModelStatusItem:
+  properties:
+    key:
+      type: string
+      title: Key
+      description: 模型标识：macbert-base / mt5-small / bge-m3
+    name:
+      type: string
+      title: Name
+      description: 模型显示名称
+    exists:
+      type: boolean
+      title: Exists
+      description: 本地是否已存在模型文件
+    path:
+      type: string
+      title: Path
+      description: 本地存储路径
+    size_mb:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Size Mb
+      description: 模型大小（MB），不存在时为 None
+    required_by:
+      items:
+        type: string
+      type: array
+      title: Required By
+      description: 依赖此模型的功能列表
+    download_url_hint:
+      type: string
+      title: Download Url Hint
+      description: 下载来源提示（ModelScope / HF镜像）
+      default: ''
+    last_trained_at:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Last Trained At
+      description: 最后训练时间 ISO 格式（仅微调分类器）
+  type: object
+  required:
+  - key
+  - name
+  - exists
+  - path
+  title: ModelStatusItem
+  description: 单个本地模型的状态信息。
+ModelVersion:
+  properties:
+    version:
+      type: string
+      title: Version
+      description: 版本标识（时间戳目录名）
+    created_at:
+      type: string
+      title: Created At
+      description: 创建时间 ISO 格式
+      default: ''
+    size_mb:
+      type: number
+      title: Size Mb
+      description: 模型大小 (MB)
+      default: 0
+    accuracy:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Accuracy
+      description: 测试集准确率
+  type: object
+  required:
+  - version
+  title: ModelVersion
+  description: 单个模型版本信息。
+ModelVersionsResponse:
+  properties:
+    versions:
+      items:
+        $ref: '#/ModelVersion'
+      type: array
+      title: Versions
+      description: 版本列表（最新在前）
+  type: object
+  title: ModelVersionsResponse
+  description: 模型版本列表响应。
+ModuleBreakdown:
+  properties:
+    proofread:
+      type: integer
+      title: Proofread
+      description: 校对润色模块处理量（非 translate 的全部操作）
+      default: 0
+    translate:
+      type: integer
+      title: Translate
+      description: AI 翻译模块处理量（operation_type 以 translate 开头）
+      default: 0
+  type: object
+  title: ModuleBreakdown
+  description: 模块处理量占比（校对润色 vs AI 翻译）。
+ModuleEmailStats:
+  properties:
+    total:
+      type: integer
+      title: Total
+      description: 邮件操作总数
+      default: 0
+    by_type:
+      additionalProperties:
+        type: integer
+      type: object
+      title: By Type
+      description: 按操作类型分布
+    total_tokens:
+      type: integer
+      title: Total Tokens
+      description: 总 token 消耗
+      default: 0
+    avg_processing_time_ms:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Avg Processing Time Ms
+      description: 平均处理耗时（毫秒）
+  type: object
+  title: ModuleEmailStats
+  description: 邮件模块统计。
+PaginatedDataResponse:
+  properties:
+    total:
+      type: integer
+      title: Total
+      description: 总条数
+      default: 0
+    page:
+      type: integer
+      title: Page
+      description: 当前页码
+      default: 1
+    page_size:
+      type: integer
+      title: Page Size
+      description: 每页条数
+      default: 20
+    items:
+      items:
+        $ref: '#/TrainingDataItem'
+      type: array
+      title: Items
+      description: 当前页数据
+  type: object
+  title: PaginatedDataResponse
+  description: 分页训练数据列表响应。
+PasswordPolicyResponse:
+  properties:
+    min_length:
+      type: integer
+      title: Min Length
+      description: 密码最小长度
+    require_uppercase:
+      type: boolean
+      title: Require Uppercase
+      description: 是否要求包含大写字母
+    require_lowercase:
+      type: boolean
+      title: Require Lowercase
+      description: 是否要求包含小写字母
+    require_digit:
+      type: boolean
+      title: Require Digit
+      description: 是否要求包含数字
+    require_special:
+      type: boolean
+      title: Require Special
+      description: 是否要求包含特殊符号
+    admin_recommended_length:
+      type: integer
+      title: Admin Recommended Length
+      description: 管理员账号推荐最小长度（不强制，仅供前端提示）
+  type: object
+  required:
+  - min_length
+  - require_uppercase
+  - require_lowercase
+  - require_digit
+  - require_special
+  - admin_recommended_length
+  title: PasswordPolicyResponse
+  description: '密码策略公开响应 — 供前端注册/修改密码表单动态展示与校验。
+
+
+    字段与 RegisterRequest / ChangePasswordRequest / ForceChangePasswordRequest
+
+    的密码强度校验规则（_validate_password_field）保持一致。'
+ProofreadAdapterInfo:
+  properties:
+    adapter_name:
+      type: string
+      title: Adapter Name
+      description: 适配器标识，如 l1_grammar
+    layer:
+      type: string
+      title: Layer
+      description: '对应层级: L1/L2/L3/L4'
+    label:
+      type: string
+      title: Label
+      description: 中文标签，如 语法/拼写错误检测
+    exists:
+      type: boolean
+      title: Exists
+      description: 适配器模型文件是否存在
+      default: false
+    model_path:
+      type: string
+      title: Model Path
+      description: 适配器本地路径
+      default: ''
+    size_mb:
+      type: number
+      title: Size Mb
+      description: 适配器文件大小 (MB)
+      default: 0.0
+    metrics:
+      additionalProperties: true
+      type: object
+      title: Metrics
+      description: 评估指标 (f1, accuracy 等)
+    last_trained_at:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Last Trained At
+      description: 最后训练时间 ISO 格式
+    base_model:
+      type: string
+      title: Base Model
+      description: 训练该适配器的基座模型 ID
+      default: ''
+    training_data_exists:
+      type: boolean
+      title: Training Data Exists
+      description: 该层训练数据文件是否存在
+      default: false
+  type: object
+  required:
+  - adapter_name
+  - layer
+  - label
+  title: ProofreadAdapterInfo
+  description: 单个校对适配器的状态信息。
+ProofreadAdaptersStatusResponse:
+  properties:
+    adapters:
+      items:
+        $ref: '#/ProofreadAdapterInfo'
+      type: array
+      title: Adapters
+      description: L1-L4 适配器状态列表
+    total_loaded:
+      type: integer
+      title: Total Loaded
+      description: 已训练完成的适配器数
+      default: 0
+    total_adapter_size_mb:
+      type: number
+      title: Total Adapter Size Mb
+      description: 所有适配器总大小 (MB)
+      default: 0.0
+    peft_enabled:
+      type: boolean
+      title: Peft Enabled
+      description: PROOFREAD_LORA_ENABLED 配置值
+      default: true
+    peft_available:
+      type: boolean
+      title: Peft Available
+      description: peft 库是否已安装可用
+      default: false
+    training_data_available:
+      type: boolean
+      title: Training Data Available
+      description: 是否存在训练数据
+      default: false
+  type: object
+  title: ProofreadAdaptersStatusResponse
+  description: 所有校对适配器的状态聚合。
+ProofreadChange:
+  description: 单条修改建议（双轨校对统一结构，供前端逐条渲染）。
+  properties:
+    type:
+      default: other
+      description: 修改类型
+      title: Type
+      type: string
+    before:
+      default: ''
+      description: 原文片段
+      title: Before
+      type: string
+    after:
+      default: ''
+      description: 建议修改后的文本
+      title: After
+      type: string
+    reason:
+      default: ''
+      description: 修改理由
+      title: Reason
+      type: string
+    severity:
+      default: minor
+      description: 严重程度：minor/major/critical
+      title: Severity
+      type: string
+    dimension:
+      default: ''
+      description: 所属维度（grammar/terminology/style/culture）
+      title: Dimension
+      type: string
+    source:
+      default: llm
+      description: 修正来源：rule=规则引擎 / local=本地模型 / llm=LLM 增强
+      title: Source
+      type: string
+    confidence:
+      anyOf:
+      - type: number
+      - type: 'null'
+      default: null
+      description: 该条修正的置信度（规则/本地路径有效，0-1）
+      title: Confidence
+  title: ProofreadChange
+  type: object
+ProofreadEnhancementSettings:
+  properties:
+    local_proofreader_enabled:
+      type: boolean
+      title: Local Proofreader Enabled
+      description: 是否启用本地蒸馏校对模型
+      default: true
+    local_proofreader_confidence_threshold:
+      type: number
+      maximum: 0.95
+      minimum: 0.5
+      title: Local Proofreader Confidence Threshold
+      description: 本地校对置信度阈值：低于此值回退到 LLM
+      default: 0.7
+    local_proofreader_max_length:
+      type: integer
+      maximum: 2000.0
+      minimum: 100.0
+      title: Local Proofreader Max Length
+      description: 本地校对模型最大输入长度（字符数）
+      default: 500
+    local_proofreader_model_path:
+      type: string
+      title: Local Proofreader Model Path
+      description: 蒸馏校对模型路径
+      default: ./models/mt5-small-proofreader-lora
+  type: object
+  title: ProofreadEnhancementSettings
+  description: '校对增强设置 — 本地蒸馏校对模型配置。
+
+
+    本地蒸馏校对作用于校对润色流水线，在 LLM 调用前后提供
+
+    本地智能增强，是实现"降本增效"的关键配置。'
+ProofreadingIssue:
+  description: 单条校对/润色问题。
+  properties:
+    level:
+      description: 所属层级：L1/L2/L3/L4
+      title: Level
+      type: string
+    dimension:
+      anyOf:
+      - type: string
+      - type: 'null'
+      default: null
+      description: 所属 7C 维度：correctness/clarity/conciseness/courtesy/concreteness/completeness/consideration
+      title: Dimension
+    position:
+      description: 问题原文片段
+      title: Position
+      type: string
+    correction:
+      description: 修正/建议文本
+      title: Correction
+      type: string
+    type:
+      description: 问题类型（如 spelling/grammar/terminology/vague_expression 等）
+      title: Type
+      type: string
+    severity:
+      description: 严重程度：critical/medium/minor
+      title: Severity
+      type: string
+    explanation:
+      description: 修正原因说明
+      title: Explanation
+      type: string
+    intent_priority:
+      anyOf:
+      - type: boolean
+      - type: 'null'
+      default: null
+      description: 是否为意图驱动的优先匹配项（True=意图相关术语，前端可高亮显示）
+      title: Intent Priority
+  required:
+  - level
+  - position
+  - correction
+  - type
+  - severity
+  - explanation
+  title: ProofreadingIssue
+  type: object
+RAGSettings:
+  properties:
+    embedding_model:
+      type: string
+      title: Embedding Model
+      description: Embedding 模型路径
+      default: ./models/bge-m3
+    faiss_index_path:
+      type: string
+      title: Faiss Index Path
+      description: FAISS 索引目录
+      default: ./data/faiss_index
+    top_k:
+      type: integer
+      maximum: 50.0
+      minimum: 1.0
+      title: Top K
+      description: 检索返回条数
+      default: 5
+    similarity_threshold:
+      type: number
+      maximum: 1.0
+      minimum: 0.0
+      title: Similarity Threshold
+      description: 相似度阈值
+      default: 0.5
+    embedding_device:
+      type: string
+      title: Embedding Device
+      description: Embedding 推理设备：auto / cpu / cuda（auto=GPU 可用时用 GPU）
+      default: auto
+    embedding_lora_enabled:
+      type: boolean
+      title: Embedding Lora Enabled
+      description: 是否启用 BGE-M3 领域 LoRA 适配
+      default: false
+    embedding_dim:
+      type: integer
+      maximum: 4096.0
+      minimum: 128.0
+      title: Embedding Dim
+      description: Embedding 维度（只读）
+      default: 1024
+  type: object
+  title: RAGSettings
+  description: 知识库 / RAG 配置。
+RebuildIndexResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 重建是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+    total_chunks:
+      type: integer
+      title: Total Chunks
+      description: 索引分块总数
+      default: 0
+    hit_rate:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Hit Rate
+      description: 检索命中率（%）
+  type: object
+  required:
+  - success
+  - message
+  title: RebuildIndexResponse
+  description: 知识库索引重建结果。
+RebuildProgressResponse:
+  properties:
+    phase:
+      type: string
+      title: Phase
+      description: '当前阶段: idle/reading/embedding/building/done/error'
+      default: idle
+    progress:
+      type: integer
+      title: Progress
+      description: 进度百分比 0-100
+      default: 0
+    total_docs:
+      type: integer
+      title: Total Docs
+      description: 文档总数
+      default: 0
+    processed_docs:
+      type: integer
+      title: Processed Docs
+      description: 已处理文档数
+      default: 0
+    total_chunks:
+      type: integer
+      title: Total Chunks
+      description: 分块总数
+      default: 0
+    hit_rate:
+      anyOf:
+      - type: number
+      - type: 'null'
+      title: Hit Rate
+      description: 检索命中率（%）
+    message:
+      type: string
+      title: Message
+      description: 状态描述
+      default: ''
+    started_at:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Started At
+      description: 开始时间
+    finished_at:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Finished At
+      description: 结束时间
+    error:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Error
+      description: 错误信息
+  type: object
+  title: RebuildProgressResponse
+  description: 索引重建进度响应。
+RecentActivity:
+  properties:
+    time:
+      type: string
+      title: Time
+      description: 时间（ISO 格式）
+    module:
+      type: string
+      title: Module
+      description: 模块标识
+    module_label:
+      type: string
+      title: Module Label
+      description: 模块中文名
+    operation:
+      type: string
+      title: Operation
+      description: 操作类型
+    subject:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Subject
+      description: 主题/摘要（正文截断，仅作遗留降级展示）
+    language:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Language
+      description: 语言
+    tokens:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      title: Tokens
+      description: token 消耗
+    user:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: User
+      description: 用户名（显示名称）
+    issues_found:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      title: Issues Found
+      description: 本次操作发现的问题数
+    grade:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Grade
+      description: 综合评级（A-E）
+    char_count:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      title: Char Count
+      description: 输入文本字符数
+    tokens_estimated:
+      type: boolean
+      title: Tokens Estimated
+      description: tokens 是否为估算值
+      default: false
+  type: object
+  required:
+  - time
+  - module
+  - module_label
+  - operation
+  title: RecentActivity
+  description: 最近活动条目。
+RegisterRequest:
+  properties:
+    token:
+      type: string
+      minLength: 10
+      title: Token
+      description: 邀请令牌
+    username:
+      type: string
+      maxLength: 50
+      minLength: 3
+      pattern: ^[a-zA-Z0-9_]+$
+      title: Username
+      description: '用户名: 3-50 位字母/数字/下划线'
+    password:
+      type: string
+      maxLength: 128
+      minLength: 8
+      title: Password
+      description: '密码: 至少 8 位，需包含大写、小写、数字和特殊符号'
+    display_name:
+      anyOf:
+      - type: string
+        maxLength: 100
+      - type: 'null'
+      title: Display Name
+      description: 显示名称
+    email:
+      type: string
+      maxLength: 200
+      minLength: 5
+      title: Email
+      description: 电子邮箱（须与邀请邮箱一致）
+  type: object
+  required:
+  - token
+  - username
+  - password
+  - email
+  title: RegisterRequest
+  description: 用户注册请求（邀请注册模式，需携带有效邀请 Token）。
+ResetPasswordResponse:
+  properties:
+    temp_password:
+      type: string
+      title: Temp Password
+      description: 临时密码
+    message:
+      type: string
+      title: Message
+      description: 操作结果消息
+  type: object
+  required:
+  - temp_password
+  - message
+  title: ResetPasswordResponse
+  description: 重置密码响应 — 返回临时密码。
+ReviewStats:
+  type: object
+  required:
+  - pending
+  - approved
+  - rejected
+  - total
+  properties:
+    pending:
+      type: integer
+    approved:
+      type: integer
+    rejected:
+      type: integer
+    total:
+      type: integer
+RoleUpdateRequest:
+  properties:
+    role:
+      type: string
+      pattern: ^(admin|user)$
+      title: Role
+      description: '新角色: admin 或 user'
+  type: object
+  required:
+  - role
+  title: RoleUpdateRequest
+  description: 角色更新请求（管理员用）。
+RollbackRequest:
+  properties:
+    version:
+      type: string
+      title: Version
+      description: 目标版本标识
+  type: object
+  required:
+  - version
+  title: RollbackRequest
+  description: 回滚到指定版本的请求。
+ScoreEmailRequest:
+  properties:
+    email_text:
+      type: string
+      maxLength: 10000
+      minLength: 1
+      title: Email Text
+      description: 待评分的邮件文本
+    language:
+      type: string
+      title: Language
+      description: 邮件语种：en / zh-CN / es / ja / ru / auto
+      default: en
+    base_model:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Base Model
+      description: 指定校对基座模型 HuggingFace ID（为空则根据 language 自动选择）
+    industry:
+      type: string
+      title: Industry
+      description: 行业领域，用于评分语境
+      default: tools & measuring instruments
+  type: object
+  required:
+  - email_text
+  title: ScoreEmailRequest
+  description: 独立校对评分请求 — 仅分析不修改。
+ScoreEmailResponse:
+  properties:
+    language_detected:
+      type: string
+      title: Language Detected
+      description: 检测到的语种
+    word_count:
+      type: integer
+      title: Word Count
+      description: 原文词数/字数
+      default: 0
+    scores:
+      $ref: '#/SevenCScores'
+      description: 7C 维度评分
+    overall_grade:
+      type: string
+      title: Overall Grade
+      description: 综合评级：A/B/C/D/E
+      default: N/A
+    issues:
+      items:
+        $ref: '#/DimensionIssue'
+      type: array
+      title: Issues
+      description: 发现的问题列表
+    strengths:
+      items:
+        type: string
+      type: array
+      title: Strengths
+      description: 已达标的强项
+    weaknesses:
+      items:
+        type: string
+      type: array
+      title: Weaknesses
+      description: 需改进的弱项
+    summary:
+      type: string
+      title: Summary
+      description: 诊断总结
+      default: ''
+  type: object
+  required:
+  - language_detected
+  title: ScoreEmailResponse
+  description: 独立校对评分响应 — 7C 多维诊断报告。
+SeedDemoDataResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+      default: ''
+    email_count:
+      type: integer
+      title: Email Count
+      description: 邮件记录数
+      default: 0
+    total_count:
+      type: integer
+      title: Total Count
+      description: 总记录数
+      default: 0
+    skipped:
+      type: boolean
+      title: Skipped
+      description: 是否因已存在而跳过
+      default: false
+  type: object
+  required:
+  - success
+  title: SeedDemoDataResponse
+  description: 演示数据填充响应。
+SeedReadinessItem:
+  properties:
+    label:
+      type: string
+      title: Label
+      description: 类别名称
+      default: ''
+    seeds_by_lang:
+      additionalProperties:
+        type: integer
+      type: object
+      title: Seeds By Lang
+      description: '各语种种子条数，如 {"en": 8, "zh": 3}'
+    total_seeds:
+      type: integer
+      title: Total Seeds
+      description: 该类别种子总数
+      default: 0
+    min_required:
+      type: integer
+      title: Min Required
+      description: 每个语种所需最低种子数
+      default: 5
+    ready_langs:
+      items:
+        type: string
+      type: array
+      title: Ready Langs
+      description: 已满足最低要求的语种列表
+    insufficient_langs:
+      items:
+        type: string
+      type: array
+      title: Insufficient Langs
+      description: 未满足最低要求的语种列表
+  type: object
+  title: SeedReadinessItem
+  description: 单个类别的种子就绪状态。
+SeedReadinessResponse:
+  properties:
+    min_per_label_lang:
+      type: integer
+      title: Min Per Label Lang
+      description: 每个 (类别, 语种) 对所需最低种子数（全局配置）
+      default: 5
+    categories:
+      items:
+        $ref: '#/SeedReadinessItem'
+      type: array
+      title: Categories
+      description: 各类别的种子就绪状态
+  type: object
+  title: SeedReadinessResponse
+  description: 种子就绪状态响应。
+SettingsResponse:
+  properties:
+    llm:
+      $ref: '#/LLMSettings'
+      description: LLM 设置
+    rag:
+      $ref: '#/RAGSettings'
+      description: RAG 设置
+    local_models:
+      $ref: '#/LocalModelsSettings'
+      description: 本地模型设置
+    gibberish:
+      $ref: '#/GibberishSettings'
+      description: 乱码检测设置
+    proofread_enhancement:
+      $ref: '#/ProofreadEnhancementSettings'
+      description: 校对增强设置
+  type: object
+  required:
+  - llm
+  - rag
+  - local_models
+  - gibberish
+  - proofread_enhancement
+  title: SettingsResponse
+  description: 当前完整配置（脱敏）。
+SettingsUpdateRequest:
+  properties:
+    llm:
+      anyOf:
+      - $ref: '#/LLMSettingsInput'
+      - type: 'null'
+      description: LLM 设置（传 null 表示不更新此分类）
+    rag:
+      anyOf:
+      - $ref: '#/RAGSettings'
+      - type: 'null'
+      description: RAG 设置
+    local_models:
+      anyOf:
+      - $ref: '#/LocalModelsSettings'
+      - type: 'null'
+      description: 本地模型设置
+    gibberish:
+      anyOf:
+      - $ref: '#/GibberishSettings'
+      - type: 'null'
+      description: 乱码检测设置
+    proofread_enhancement:
+      anyOf:
+      - $ref: '#/ProofreadEnhancementSettings'
+      - type: 'null'
+      description: 校对增强设置
+  type: object
+  title: SettingsUpdateRequest
+  description: 设置更新请求 — 支持按分类部分更新。
+SevenCScores:
+  description: 7C 维度评分。
+  properties:
+    correctness:
+      default: 0
+      maximum: 100
+      minimum: 0
+      title: Correctness
+      type: integer
+    clarity:
+      default: 0
+      maximum: 100
+      minimum: 0
+      title: Clarity
+      type: integer
+    conciseness:
+      default: 0
+      maximum: 100
+      minimum: 0
+      title: Conciseness
+      type: integer
+    courtesy:
+      default: 0
+      maximum: 100
+      minimum: 0
+      title: Courtesy
+      type: integer
+    concreteness:
+      default: 0
+      maximum: 100
+      minimum: 0
+      title: Concreteness
+      type: integer
+    completeness:
+      default: 0
+      maximum: 100
+      minimum: 0
+      title: Completeness
+      type: integer
+    consideration:
+      default: 0
+      maximum: 100
+      minimum: 0
+      title: Consideration
+      type: integer
+  title: SevenCScores
+  type: object
+SmartPolishResponse:
+  description: "智能路由润色响应（?mode=fast / ?mode=local-first）。\n\n统一本地模型与 LLM 回退两种路径的响应结构：\n- method=\"local\"：本地（规则引擎\
+    \ + 蒸馏模型）直接处理（无 7C 评分 / 无层级拆解），\n  ``changes`` 与 ``confidence`` 字段有效，``levels`` / ``scores_after`` 为空。\n- method=\"\
+    llm\"：本地模型无法处理（超长 / 低置信度 / 生僻术语）时回退 LLM，\n  字段含义与 ``LayeredPolishResponse`` 一致。\n\n每条 change 的 ``source`` 字段标识修正来源（rule/local/llm），\n\
+    供前端展示「本条由 LLM 增强」等标记。"
+  properties:
+    original_text:
+      description: 原始文本
+      title: Original Text
+      type: string
+    final_text:
+      description: 最终文本（经过所有启用层级处理后）
+      title: Final Text
+      type: string
+    language_detected:
+      description: 检测到的语种
+      title: Language Detected
+      type: string
+    levels:
+      description: 各层处理结果
+      items:
+        $ref: '#/LevelResult'
+      title: Levels
+      type: array
+    total_issues_found:
+      default: 0
+      description: 发现的问题总数
+      title: Total Issues Found
+      type: integer
+    scores_before:
+      anyOf:
+      - $ref: '#/SevenCScores'
+      - type: 'null'
+      default: null
+      description: 处理前 7C 评分
+    scores_after:
+      anyOf:
+      - $ref: '#/SevenCScores'
+      - type: 'null'
+      default: null
+      description: 处理后 7C 评分
+    overall_grade:
+      default: N/A
+      description: 综合评级：A/B/C/D/E
+      title: Overall Grade
+      type: string
+    pipeline_summary:
+      default: ''
+      description: 处理流水线总体小结
+      title: Pipeline Summary
+      type: string
+    correction_id:
+      default: ''
+      description: 校对结果唯一ID，供反馈关联。前端可据此提交用户修正。
+      title: Correction Id
+      type: string
+    record_id:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      default: null
+      description: 本次请求在 email_records 中的记录 ID，供前端回报采纳结果。调用 POST /proofread/adoption-feedback 时回传该 ID。持久化失败或流式响应时可能为
+        None。
+      title: Record Id
+    route_mode:
+      default: unknown
+      description: 本次请求的分层路由结果：local_only=纯本地解决（未调用 LLM）/ local_first=本地优先且需升级 / llm_only=直接调用 LLM / unknown=未记录。用于统计本地路径的命中比例与
+        LLM 触发率。
+      title: Route Mode
+      type: string
+    local_resolved:
+      default: false
+      description: 本次是否由本地路径（规则/小模型）解决而未调用 LLM。
+      title: Local Resolved
+      type: boolean
+    warnings:
+      description: 本次处理的降级告警（如 LLM 主备 Key 均不可用、已回退到本地规则引擎等）。非空时前端应展示醒目提示，提醒用户结果可能不完整。
+      items:
+        type: string
+      title: Warnings
+      type: array
+    intent_detected:
+      anyOf:
+      - type: string
+      - type: 'null'
+      default: null
+      description: 检测到的邮件意图代码：outreach/inquiry_reply/quotation/order_confirm/payment_reminder/shipping_notice/complaint_reply
+      title: Intent Detected
+    intent_confidence:
+      anyOf:
+      - type: number
+      - type: 'null'
+      default: null
+      description: 意图分类置信度 (0-1)
+      title: Intent Confidence
+    intent_adaptations:
+      description: 意图驱动的自动调整说明（如 'L4 skipped for urgent email'）
+      items:
+        type: string
+      title: Intent Adaptations
+      type: array
+    overall_intent_weighted:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      default: null
+      description: 意图加权的 7C 综合评分（0-100）。根据意图动态调整 7C 权重后计算，与 overall 固定权重评分对比可体现意图对评分的影响。仅在意图检测成功且 L3 评分存在时填充。
+      title: Overall Intent Weighted
+    level_timings:
+      additionalProperties:
+        type: integer
+      description: 各层处理耗时（毫秒），键为层级名（pre_scan/L1/L2/L3/L4），值为耗时毫秒数。用于前端流水线可视化渲染。
+      title: Level Timings
+      type: object
+    pipeline_total_time_ms:
+      default: 0
+      description: 流水线总耗时（毫秒），含所有层级处理时间。
+      title: Pipeline Total Time Ms
+      type: integer
+    pipeline_mode:
+      default: standard
+      description: 流水线执行模式：standard=分层流水线，single_pass=单遍合并调用（L1+L3+L4 一次完成）。前端据此决定流水线可视化的节点形态。
+      title: Pipeline Mode
+      type: string
+    pre_scan_report:
+      anyOf:
+      - additionalProperties: true
+        type: object
+      - type: 'null'
+      default: null
+      description: 本地 LoRA 适配器预扫描报告，包含各层检测到的可疑问题。当 PROOFREAD_LORA_ENABLED=false 或适配器不可用时为 null。
+      title: Pre Scan Report
+    pre_scan_time_ms:
+      default: 0
+      description: 预检测耗时（毫秒），0 表示未执行预检测。
+      title: Pre Scan Time Ms
+      type: integer
+    pre_scan_accuracy:
+      anyOf:
+      - additionalProperties: true
+        type: object
+      - type: 'null'
+      default: null
+      description: 预检测命中率统计：hits/misses/false_positives/precision/recall。仅当预检测执行且 LLM 返回了可对照的修正结果时填充。
+      title: Pre Scan Accuracy
+    token_saved_estimate:
+      default: 0
+      description: 根据预检测命中数估算节省的 LLM token 数，用于量化降本效果。
+      title: Token Saved Estimate
+      type: integer
+    rag_references:
+      description: RAG 知识库检索结果（参考来源），每条含 source_file/score/text。为空列表表示未启用 RAG 或无匹配结果。
+      items:
+        additionalProperties: true
+        type: object
+      title: Rag References
+      type: array
+    rag_context_used:
+      default: false
+      description: L3 润色是否注入了知识库参考上下文。
+      title: Rag Context Used
+      type: boolean
+    method:
+      default: llm
+      description: 实际处理路径：local=本地优先，llm=回退到 LLM 流水线
+      title: Method
+      type: string
+    changes:
+      description: 扁平化的修改列表（本地模型与 LLM 回退路径均提供，便于前端统一渲染）。
+      items:
+        $ref: '#/ProofreadChange'
+      title: Changes
+      type: array
+    confidence:
+      anyOf:
+      - type: number
+      - type: 'null'
+      default: null
+      description: 本地模型置信度（仅 method=local 时有效，范围 0-1）
+      title: Confidence
+  required:
+  - original_text
+  - final_text
+  - language_detected
+  title: SmartPolishResponse
+  type: object
+SystemInfoResponse:
+  properties:
+    app_name:
+      type: string
+      title: App Name
+      description: 应用名称
+    version:
+      type: string
+      title: Version
+      description: 应用版本
+    environment:
+      type: string
+      title: Environment
+      description: 运行环境（development / production）
+    llm:
+      anyOf:
+      - $ref: '#/LLMInfo'
+      - type: 'null'
+      description: 大模型状态（仅管理员可见）
+    embedding:
+      anyOf:
+      - $ref: '#/EmbeddingInfo'
+      - type: 'null'
+      description: Embedding 引擎状态（仅管理员可见）
+    knowledge_base:
+      anyOf:
+      - $ref: '#/KnowledgeBaseInfo'
+      - type: 'null'
+      description: 知识库状态（仅管理员可见）
+    database:
+      anyOf:
+      - $ref: '#/DatabaseInfo'
+      - type: 'null'
+      description: 数据库状态（仅管理员可见）
+    gpu:
+      anyOf:
+      - $ref: '#/GPUInfo'
+      - type: 'null'
+      description: GPU 状态
+  type: object
+  required:
+  - app_name
+  - version
+  - environment
+  title: SystemInfoResponse
+  description: 系统信息聚合响应 — 供前端指标看板使用。
+TableInfo:
+  properties:
+    name:
+      type: string
+      title: Name
+      description: 表名
+    rows:
+      type: integer
+      title: Rows
+      description: 估计行数
+      default: 0
+    size_mb:
+      type: number
+      title: Size Mb
+      description: 估计大小（MB）
+      default: 0.0
+  type: object
+  required:
+  - name
+  title: TableInfo
+  description: 单张数据库表的信息。
+TaskAccepted:
+  type: object
+  required:
+  - task_id
+  - status
+  - message
+  properties:
+    task_id:
+      type: string
+    status:
+      const: queued
+    message:
+      type: string
+TaskProgress:
+  type: object
+  required:
+  - task_id
+  - status
+  - progress
+  - layers
+  - error
+  - text_length
+  - created_at
+  - completed_at
+  properties:
+    task_id:
+      type: string
+    status:
+      type: string
+      enum:
+      - queued
+      - processing
+      - completed
+      - failed
+    progress:
+      type: integer
+      minimum: 0
+      maximum: 100
+    layers:
+      type: array
+      items:
+        type: object
+    error:
+      type:
+      - string
+      - 'null'
+    text_length:
+      type: integer
+    created_at:
+      type:
+      - string
+      - 'null'
+      format: date-time
+    completed_at:
+      type:
+      - string
+      - 'null'
+      format: date-time
+TerminologyCategoryItem:
+  properties:
+    name:
+      type: string
+      title: Name
+      description: 类别名称
+    count:
+      type: integer
+      title: Count
+      description: 该类别术语条数
+      default: 0
+  type: object
+  required:
+  - name
+  title: TerminologyCategoryItem
+  description: 术语类别统计项。
+TerminologyClearRequest:
+  properties:
+    confirm:
+      type: string
+      title: Confirm
+      description: 必须输入 'DELETE' 确认清空操作
+  type: object
+  required:
+  - confirm
+  title: TerminologyClearRequest
+  description: 清空术语库请求（需二次确认）。
+TerminologyExportResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功
+      default: true
+    data:
+      type: string
+      title: Data
+      description: 导出的 JSON/CSV 字符串
+    format:
+      type: string
+      title: Format
+      description: 导出格式
+      default: json
+  type: object
+  required:
+  - data
+  title: TerminologyExportResponse
+  description: 术语导出响应。
+TerminologyImportRequest:
+  properties:
+    format:
+      type: string
+      title: Format
+      description: 导入格式：json / csv / xlsx
+      default: json
+    data:
+      type: string
+      title: Data
+      description: 导入数据（JSON 字符串、CSV 文本或 xlsx base64）
+    mode:
+      type: string
+      title: Mode
+      description: 导入模式：append（追加）/ replace（替换）
+      default: append
+  type: object
+  required:
+  - data
+  title: TerminologyImportRequest
+  description: 术语批量导入请求。
+TerminologyItem:
+  properties:
+    id:
+      type: string
+      title: Id
+      description: 术语唯一标识，如 prod_001
+    zh:
+      type: string
+      title: Zh
+      description: 中文术语
+    en:
+      type: string
+      title: En
+      description: 英文翻译
+    variants:
+      items:
+        type: string
+      type: array
+      title: Variants
+      description: 英文变体/同义词
+    common_errors:
+      items:
+        type: string
+      type: array
+      title: Common Errors
+      description: 常见错误翻译
+    category:
+      type: string
+      title: Category
+      description: 所属子类别
+      default: ''
+    context:
+      type: string
+      title: Context
+      description: 使用上下文说明
+      default: ''
+    notes:
+      type: string
+      title: Notes
+      description: 补充注意事项
+      default: ''
+  type: object
+  required:
+  - id
+  - zh
+  - en
+  title: TerminologyItem
+  description: 单条术语条目。
+TerminologyListResponse:
+  properties:
+    items:
+      items:
+        $ref: '#/TerminologyItem'
+      type: array
+      title: Items
+      description: 术语列表
+    total:
+      type: integer
+      title: Total
+      description: 总条目数
+      default: 0
+    page:
+      type: integer
+      title: Page
+      description: 当前页码
+      default: 1
+    page_size:
+      type: integer
+      title: Page Size
+      description: 每页条数
+      default: 50
+    categories:
+      items:
+        type: string
+      type: array
+      title: Categories
+      description: 所有可用类别
+  type: object
+  title: TerminologyListResponse
+  description: 术语列表分页响应。
+TerminologyMapping:
+  properties:
+    source:
+      type: string
+      title: Source
+      description: 源术语
+    target:
+      type: string
+      title: Target
+      description: 目标术语
+    category:
+      type: string
+      title: Category
+      description: 术语类别
+      default: ''
+    note:
+      type: string
+      title: Note
+      description: 备注说明
+      default: ''
+  type: object
+  required:
+  - source
+  - target
+  title: TerminologyMapping
+  description: 翻译中应用的术语映射项。
+TerminologyOperationResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 操作是否成功
+    message:
+      type: string
+      title: Message
+      description: 操作结果描述
+    imported_count:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      title: Imported Count
+      description: 导入条数（导入操作专用）
+    total_terms:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      title: Total Terms
+      description: 操作后术语总数
+  type: object
+  required:
+  - success
+  - message
+  title: TerminologyOperationResponse
+  description: 术语库操作通用响应（删除/导入/清空）。
+TestConnectionResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 连接是否成功
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+    latency_ms:
+      type: integer
+      title: Latency Ms
+      description: 延迟（毫秒）
+      default: 0
+  type: object
+  required:
+  - success
+  - message
+  title: TestConnectionResponse
+  description: 连接测试结果。
+TestLLMRequest:
+  properties:
+    target:
+      type: string
+      title: Target
+      description: 测试目标：primary（主键）/ backup（备用键）/ all（两者都测）
+      default: primary
+  type: object
+  title: TestLLMRequest
+  description: LLM 连接测试请求 — 指定测试主 Key 还是备用 Key。
+TokenUsage:
+  properties:
+    prompt_tokens:
+      type: integer
+      title: Prompt Tokens
+      description: 输入 token 数
+      default: 0
+    completion_tokens:
+      type: integer
+      title: Completion Tokens
+      description: 输出 token 数
+      default: 0
+    total_tokens:
+      type: integer
+      title: Total Tokens
+      description: 总 token 数
+      default: 0
+    llm_model:
+      type: string
+      title: Llm Model
+      description: 使用的模型名称
+      default: ''
+  type: object
+  title: TokenUsage
+  description: LLM Token 消耗数据。
+TrainRequest:
+  properties:
+    epochs:
+      type: integer
+      maximum: 20.0
+      minimum: 1.0
+      title: Epochs
+      description: 训练轮数（1-20）
+      default: 5
+    batch_size:
+      type: integer
+      maximum: 128.0
+      minimum: 8.0
+      title: Batch Size
+      description: 每批大小（8-128）
+      default: 64
+    force_cpu:
+      type: boolean
+      title: Force Cpu
+      description: 强制使用 CPU 训练
+      default: false
+    backend:
+      type: string
+      title: Backend
+      description: '分类器后端: macbert（中文）/ roberta（英文）/ xlmr（多语种）'
+      default: macbert
+  type: object
+  title: TrainRequest
+  description: 触发训练请求。
+TrainResponse:
+  properties:
+    success:
+      type: boolean
+      title: Success
+      description: 是否成功启动
+    message:
+      type: string
+      title: Message
+      description: 结果描述
+      default: ''
+    task_id:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Task Id
+      description: 训练任务 ID，用于查询日志/状态
+  type: object
+  required:
+  - success
+  title: TrainResponse
+  description: 触发训练响应。
+TrainingDataExport:
+  properties:
+    total:
+      type: integer
+      title: Total
+      description: 总条数
+      default: 0
+    labels:
+      items:
+        type: string
+      type: array
+      title: Labels
+      description: 类别列表
+    data:
+      items:
+        $ref: '#/TrainingDataItem'
+      type: array
+      title: Data
+      description: 训练数据列表
+    exported_at:
+      type: string
+      title: Exported At
+      description: 导出时间 ISO 格式
+      default: ''
+  type: object
+  title: TrainingDataExport
+  description: 导出训练数据响应。
+TrainingDataItem:
+  properties:
+    text:
+      type: string
+      title: Text
+      description: 邮件文本内容
+    label:
+      type: string
+      title: Label
+      description: 类别标签
+    lang:
+      type: string
+      title: Lang
+      description: 语种代码，如 zh/en/es/ja/ru
+      default: ''
+  type: object
+  required:
+  - text
+  - label
+  title: TrainingDataItem
+  description: 单条训练数据。
+TrainingDataStats:
+  properties:
+    total:
+      type: integer
+      title: Total
+      description: 总数据条数
+      default: 0
+    categories:
+      items:
+        $ref: '#/CategoryStat'
+      type: array
+      title: Categories
+      description: 各类别统计
+    last_updated:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Last Updated
+      description: 最后更新时间 ISO 格式
+  type: object
+  title: TrainingDataStats
+  description: 训练数据概览。
+TrainingLogsResponse:
+  properties:
+    task_id:
+      type: string
+      title: Task Id
+      description: 任务 ID
+      default: ''
+    status:
+      type: string
+      title: Status
+      description: 任务状态
+      default: idle
+    lines:
+      items:
+        type: string
+      type: array
+      title: Lines
+      description: 日志行列表
+    total_lines:
+      type: integer
+      title: Total Lines
+      description: 日志总行数
+      default: 0
+  type: object
+  title: TrainingLogsResponse
+  description: 训练日志响应。
+TrainingStatus:
+  properties:
+    task_id:
+      type: string
+      title: Task Id
+      description: 任务 ID
+      default: ''
+    status:
+      type: string
+      title: Status
+      description: '任务状态: idle / running / completed / failed'
+      default: idle
+    progress:
+      type: number
+      maximum: 100.0
+      minimum: 0.0
+      title: Progress
+      description: 进度百分比 0-100
+      default: 0.0
+    current_epoch:
+      type: integer
+      title: Current Epoch
+      description: 当前 epoch
+      default: 0
+    total_epochs:
+      type: integer
+      title: Total Epochs
+      description: 总 epochs
+      default: 0
+    message:
+      type: string
+      title: Message
+      description: 当前状态描述
+      default: ''
+    started_at:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Started At
+      description: 开始时间 ISO 格式
+    device:
+      type: string
+      title: Device
+      description: '训练设备: cuda / cpu / unknown'
+      default: ''
+  type: object
+  title: TrainingStatus
+  description: 训练任务状态。
+TranslateRequest:
+  properties:
+    text:
+      type: string
+      maxLength: 10000
+      minLength: 1
+      title: Text
+      description: 待翻译文本
+      examples:
+      - Please send us the quotation for 5000 pcs steel tape measure...
+    source_language:
+      type: string
+      title: Source Language
+      description: 源语种代码，默认 'auto' 自动检测
+      default: auto
+    target_language:
+      type: string
+      title: Target Language
+      description: 目标语种代码：en / zh-CN / es / ja / ru / de / fr / pt / ko / ar / vi
+    industry:
+      type: string
+      title: Industry
+      description: 行业领域，影响术语选择
+      default: tools & measuring instruments
+    mode:
+      type: string
+      title: Mode
+      description: 翻译模式：literal=忠实逐句（不增删改写不润色），professional=专业翻译（带语气/文化适配）
+      default: literal
+  type: object
+  required:
+  - text
+  - target_language
+  title: TranslateRequest
+  description: 翻译请求。
+TranslateResponse:
+  properties:
+    translated_text:
+      type: string
+      title: Translated Text
+      description: 翻译后的文本
+    source_language_detected:
+      type: string
+      title: Source Language Detected
+      description: 检测到的源语种
+    target_language:
+      type: string
+      title: Target Language
+      description: 目标语种
+    confidence:
+      type: number
+      maximum: 1.0
+      minimum: 0.0
+      title: Confidence
+      description: 翻译置信度（LLM 自评，0.0-1.0）
+      default: 0.0
+    terminology_applied:
+      items:
+        $ref: '#/TerminologyMapping'
+      type: array
+      title: Terminology Applied
+      description: 翻译中应用的术语映射列表
+    usage:
+      $ref: '#/TokenUsage'
+      description: LLM token 消耗数据
+  type: object
+  required:
+  - translated_text
+  - source_language_detected
+  - target_language
+  title: TranslateResponse
+  description: 翻译响应。
+UpdateUserStatusRequest:
+  properties:
+    is_active:
+      type: boolean
+      title: Is Active
+      description: 是否启用
+  type: object
+  required:
+  - is_active
+  title: UpdateUserStatusRequest
+  description: 启用/禁用用户请求。
+UserActivityItem:
+  properties:
+    id:
+      type: integer
+      title: Id
+      description: 记录 ID
+    operation_type:
+      type: string
+      title: Operation Type
+      description: 操作类型
+    target:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Target
+      description: 操作对象（如邮件主题）
+    detail:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Detail
+      description: 操作详情摘要
+    tokens:
+      anyOf:
+      - type: integer
+      - type: 'null'
+      title: Tokens
+      description: Token 消耗
+    created_at:
+      type: string
+      title: Created At
+      description: 操作时间（ISO 格式）
+  type: object
+  required:
+  - id
+  - operation_type
+  - created_at
+  title: UserActivityItem
+  description: 用户操作记录条目。
+UserActivityResponse:
+  properties:
+    items:
+      items:
+        $ref: '#/UserActivityItem'
+      type: array
+      title: Items
+      description: 操作记录列表
+    total:
+      type: integer
+      title: Total
+      description: 操作记录总数
+      default: 0
+  type: object
+  title: UserActivityResponse
+  description: 用户操作记录响应。
+UserInfo:
+  properties:
+    id:
+      type: integer
+      title: Id
+    username:
+      type: string
+      title: Username
+    role:
+      type: string
+      title: Role
+    display_name:
+      type: string
+      title: Display Name
+    email:
+      anyOf:
+      - type: string
+      - type: 'null'
+      title: Email
+    is_active:
+      type: boolean
+      title: Is Active
+      default: true
+    created_at:
+      type: string
+      format: date-time
+      title: Created At
+      description: 创建时间
+    last_login_at:
+      anyOf:
+      - type: string
+        format: date-time
+      - type: 'null'
+      title: Last Login At
+      description: 最后登录时间
+    must_change_password:
+      type: boolean
+      title: Must Change Password
+      description: 是否必须修改密码
+      default: false
+  type: object
+  required:
+  - id
+  - username
+  - role
+  - display_name
+  - created_at
+  title: UserInfo
+  description: 用户公开信息（不含密码哈希）。
+UserListResponse:
+  properties:
+    users:
+      items:
+        $ref: '#/UserInfo'
+      type: array
+      title: Users
+      description: 用户列表
+    total:
+      type: integer
+      title: Total
+      description: 用户总数
+  type: object
+  required:
+  - users
+  - total
+  title: UserListResponse
+  description: 用户列表响应（管理员用）。
+SettingsImportPayload:
+  properties:
+    llm:
+      $ref: '#/LLMSettingsInput'
+      description: LLM 设置
+    rag:
+      $ref: '#/RAGSettings'
+      description: RAG 设置
+    local_models:
+      $ref: '#/LocalModelsSettings'
+      description: 本地模型设置
+    gibberish:
+      $ref: '#/GibberishSettings'
+      description: 乱码检测设置
+    proofread_enhancement:
+      $ref: '#/ProofreadEnhancementSettings'
+      description: 校对增强设置
+  type: object
+  required:
+  - llm
+  - rag
+  - local_models
+  - gibberish
+  - proofread_enhancement
+  title: SettingsImportPayload
+  description: 需要导入的完整配置。凭据更新还须满足覆写确认条件。
+InviteCsvUpload:
+  properties:
+    file:
+      anyOf:
+      - type: string
+        format: binary
+      - type: 'null'
+      title: File
+  type: object
+  title: InviteCsvUpload
+AutoLabelUpload:
+  properties:
+    file:
+      type: string
+      format: binary
+      title: File
+      description: 邮件文本文件 (.txt)，按 '---' 或双换行分隔
+  type: object
+  required:
+  - file
+  title: AutoLabelUpload
+KnowledgeDocumentUpload:
+  properties:
+    file:
+      type: string
+      format: binary
+      title: File
+  type: object
+  required:
+  - file
+  title: KnowledgeDocumentUpload
+TrainingDataUpload:
+  properties:
+    file:
+      type: string
+      format: binary
+      title: File
+      description: 训练数据文件 (.txt/.jsonl/.csv)
+  type: object
+  required:
+  - file
+  title: TrainingDataUpload

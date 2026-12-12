@@ -1,0 +1,37 @@
+/categories/{category_id}:
+  delete:
+    tags:
+    - 分类
+    operationId: categoryDeleteCategory
+    summary: 软删除分类类别（仅管理员）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: category_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+        description: 分类类别 ID
+        title: Category Id
+      description: 分类类别 ID
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Message
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '404':
+        $ref: ../components/responses.yaml#/E404
+      '500':
+        $ref: ../components/responses.yaml#/E500

@@ -1,0 +1,361 @@
+/auth/users:
+  get:
+    tags:
+    - 成员与邀请
+    operationId: accountsListUsers
+    summary: 获取全部用户列表（仅管理员）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/UserListResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+  post:
+    tags:
+    - 成员与邀请
+    operationId: accountsCreateUser
+    summary: 管理员直接创建用户（生成临时密码，用户首次登录强制改密）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/AdminCreateUserRequest
+          example:
+            username: member01
+            email: member01@example.com
+            display_name: 测试成员
+            role: user
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CreateUserResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+      '409':
+        description: 用户名或邮箱已经注册
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ApiError
+            example:
+              message: 账号已存在
+/auth/users/{user_id}/role:
+  put:
+    tags:
+    - 成员与邀请
+    operationId: accountsUpdateUserRole
+    summary: 修改用户角色（仅管理员）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: user_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        title: User Id
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/RoleUpdateRequest
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/UserInfo
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '404':
+        $ref: ../components/responses.yaml#/E404
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/users/{user_id}/status:
+  put:
+    tags:
+    - 成员与邀请
+    operationId: accountsUpdateUserStatus
+    summary: 启用/禁用用户账号（仅管理员）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: user_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        title: User Id
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/UpdateUserStatusRequest
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/UserInfo
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '404':
+        $ref: ../components/responses.yaml#/E404
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/users/{user_id}:
+  delete:
+    tags:
+    - 成员与邀请
+    operationId: accountsDeleteUser
+    summary: 删除用户（仅管理员，软删除，需二次确认）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: user_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        title: User Id
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/DeleteUserRequest
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DeleteUserResult
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '404':
+        $ref: ../components/responses.yaml#/E404
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/users/{user_id}/reset-password:
+  post:
+    tags:
+    - 成员与邀请
+    operationId: accountsResetUserPassword
+    summary: 重置用户密码为随机临时密码（仅管理员）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: user_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        title: User Id
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ResetPasswordResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '404':
+        $ref: ../components/responses.yaml#/E404
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/invites:
+  get:
+    tags:
+    - 成员与邀请
+    operationId: accountsListInvites
+    summary: 列出所有邀请（仅管理员，排除已软删除）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/InviteListResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+  post:
+    tags:
+    - 成员与邀请
+    operationId: accountsCreateInvite
+    summary: 创建邀请（仅管理员）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/CreateInviteRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/InviteInfo
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/invites/{invite_id}:
+  delete:
+    tags:
+    - 成员与邀请
+    operationId: accountsRevokeInvite
+    summary: 撤销未使用的邀请（软删除，仅管理员）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: invite_id
+      in: path
+      required: true
+      schema:
+        type: integer
+        title: Invite Id
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/Message
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '404':
+        $ref: ../components/responses.yaml#/E404
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/invites/template.csv:
+  get:
+    tags:
+    - 成员与邀请
+    operationId: accountsDownloadInviteTemplate
+    summary: 下载批量导入邀请的 CSV 模板
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 附件下载
+        content:
+          text/csv:
+            schema:
+              type: string
+              format: binary
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/invites/bulk-import:
+  post:
+    tags:
+    - 成员与邀请
+    operationId: accountsBulkImportInvites
+    summary: 批量导入邀请（仅管理员）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        multipart/form-data:
+          schema:
+            $ref: ../components/schemas.yaml#/InviteCsvUpload
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/BulkImportInvitesResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500

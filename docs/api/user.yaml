@@ -1,0 +1,73 @@
+openapi: 3.1.0
+info:
+  title: MailVela 用户端接口
+  version: 1.0.0
+  description: 开发契约。implemented 表示 Java 已实现；planned 表示待开发。身份由 Java 会话确定。
+servers:
+- url: /api/v1
+  description: 与登录页同源
+security:
+- sessionCookie: []
+tags:
+- name: 会话
+- name: 个人工作台
+- name: 函电校对
+- name: 分类
+paths:
+  /auth/password-policy:
+    $ref: ./paths/user-session.yaml#/~1auth~1password-policy
+  /auth/register:
+    $ref: ./paths/user-session.yaml#/~1auth~1register
+  /auth/register/validate:
+    $ref: ./paths/user-session.yaml#/~1auth~1register~1validate
+  /auth/login:
+    $ref: ./paths/user-session.yaml#/~1auth~1login
+  /auth/login-status/{username}:
+    $ref: ./paths/user-session.yaml#/~1auth~1login-status~1%7Busername%7D
+  /auth/me:
+    $ref: ./paths/user-session.yaml#/~1auth~1me
+  /auth/csrf-token:
+    $ref: ./paths/user-session.yaml#/~1auth~1csrf-token
+  /auth/me/password:
+    $ref: ./paths/user-session.yaml#/~1auth~1me~1password
+  /auth/me/force-change-password:
+    $ref: ./paths/user-session.yaml#/~1auth~1me~1force-change-password
+  /auth/logout:
+    $ref: ./paths/user-session.yaml#/~1auth~1logout
+  /system/info:
+    $ref: ./paths/user-workspace.yaml#/~1system~1info
+  /system/model-download-status:
+    $ref: ./paths/user-workspace.yaml#/~1system~1model-download-status
+  /proofread/polish:
+    $ref: ./paths/user-proofread.yaml#/~1proofread~1polish
+  /proofread/status/{task_id}:
+    $ref: ./paths/user-proofread.yaml#/~1proofread~1status~1%7Btask_id%7D
+  /proofread/score:
+    $ref: ./paths/user-proofread.yaml#/~1proofread~1score
+  /proofread/estimate:
+    $ref: ./paths/user-proofread.yaml#/~1proofread~1estimate
+  /proofread/translate:
+    $ref: ./paths/user-proofread.yaml#/~1proofread~1translate
+  /proofread/history:
+    $ref: ./paths/user-proofread.yaml#/~1proofread~1history
+  /proofread/stats:
+    $ref: ./paths/user-proofread.yaml#/~1proofread~1stats
+  /proofread/intent-feedback:
+    $ref: ./paths/user-proofread.yaml#/~1proofread~1intent-feedback
+  /proofread/adoption-feedback:
+    $ref: ./paths/user-proofread.yaml#/~1proofread~1adoption-feedback
+  /proofread/adoption-metrics:
+    $ref: ./paths/user-proofread.yaml#/~1proofread~1adoption-metrics
+  /stats/overview:
+    $ref: ./paths/user-workspace.yaml#/~1stats~1overview
+  /settings/health:
+    $ref: ./paths/user-workspace.yaml#/~1settings~1health
+  /categories:
+    $ref: ./paths/user-category.yaml#/~1categories
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: 同源浏览器在登录成功后自动携带会话。

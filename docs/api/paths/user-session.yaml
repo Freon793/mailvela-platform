@@ -1,0 +1,278 @@
+/auth/password-policy:
+  get:
+    tags:
+    - 会话
+    operationId: sessionGetPasswordPolicy
+    summary: 获取当前密码策略（公开接口）
+    x-status: planned
+    x-role: public
+    description: 规划中。
+    security: []
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/PasswordPolicyResponse
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/register:
+  post:
+    tags:
+    - 会话
+    operationId: sessionRegister
+    summary: 凭邀请注册
+    x-status: planned
+    x-role: public
+    description: 规划中。成功后更新会话并返回当前用户。
+    security: []
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/RegisterRequest
+      required: true
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CurrentUser
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '429':
+        $ref: ../components/responses.yaml#/E429
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/register/validate:
+  get:
+    tags:
+    - 会话
+    operationId: sessionValidateInviteToken
+    summary: 验证邀请 Token 是否有效（注册页加载时调用）
+    x-status: planned
+    x-role: public
+    description: 规划中。
+    security: []
+    parameters:
+    - name: token
+      in: query
+      required: true
+      schema:
+        type: string
+        title: Token
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/InviteValidationResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/login:
+  post:
+    tags:
+    - 会话
+    operationId: login
+    summary: 用户名密码登录
+    x-status: implemented
+    x-role: public
+    description: 已实现。
+    security: []
+    requestBody:
+      required: true
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/LoginRequest
+          example:
+            username: demo
+            password: <本地测试账号密码>
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CurrentUser
+        headers:
+          Set-Cookie:
+            description: 登录时签发或更新 JSESSIONID，HttpOnly、SameSite=Strict。
+            schema:
+              type: string
+      '400':
+        description: 业务校验失败或 JSON 无法解析
+        content:
+          application/json:
+            schema:
+              anyOf:
+              - $ref: ../components/schemas.yaml#/ApiError
+              - $ref: ../components/schemas.yaml#/HttpError
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '415':
+        $ref: ../components/responses.yaml#/E415
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/login-status/{username}:
+  get:
+    tags:
+    - 会话
+    operationId: sessionGetLoginStatus
+    summary: 查询指定用户的登录状态（剩余尝试次数、是否锁定）
+    x-status: planned
+    x-role: public
+    description: 规划中。
+    security: []
+    parameters:
+    - name: username
+      in: path
+      required: true
+      schema:
+        type: string
+        title: Username
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/LoginStatus
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '429':
+        $ref: ../components/responses.yaml#/E429
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/me:
+  get:
+    tags:
+    - 会话
+    operationId: getCurrentUser
+    summary: 读取当前用户
+    x-status: implemented
+    x-role: member
+    description: 已实现。需要有效会话。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CurrentUser
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/csrf-token:
+  get:
+    tags:
+    - 会话
+    operationId: sessionGetCsrfToken
+    summary: 获取当前会话的 CSRF 令牌
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CsrfToken
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/me/password:
+  put:
+    tags:
+    - 会话
+    operationId: sessionChangePassword
+    summary: 修改当前用户密码
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ChangePasswordRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ChangePasswordResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/me/force-change-password:
+  post:
+    tags:
+    - 会话
+    operationId: sessionForceChangePassword
+    summary: 设置首次登录密码
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。成功后更新会话并返回当前用户。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ForceChangePasswordRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CurrentUser
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/auth/logout:
+  post:
+    tags:
+    - 会话
+    operationId: logout
+    summary: 退出当前会话
+    x-status: implemented
+    x-role: public
+    description: 已实现。
+    security: []
+    requestBody:
+      content:
+        application/json:
+          schema:
+            type: object
+          example: {}
+    responses:
+      '204':
+        description: 会话已失效或本就不存在；无响应体。
+      '415':
+        $ref: ../components/responses.yaml#/E415
+      '500':
+        $ref: ../components/responses.yaml#/E500

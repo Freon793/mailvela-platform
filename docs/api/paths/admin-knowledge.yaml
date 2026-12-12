@@ -1,0 +1,169 @@
+/settings/rebuild-index:
+  post:
+    tags:
+    - 知识库
+    operationId: knowledgeRebuildKbIndex
+    summary: 触发知识库索引重建
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/RebuildIndexResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/rebuild-progress:
+  get:
+    tags:
+    - 知识库
+    operationId: knowledgeGetRebuildProgress
+    summary: 获取索引重建进度（供前端轮询）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/RebuildProgressResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/kb-documents:
+  get:
+    tags:
+    - 知识库
+    operationId: knowledgeListKbDocuments
+    summary: 列出知识库目录下的所有文档
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              items:
+                $ref: ../components/schemas.yaml#/KBDocument
+              type: array
+              title: Response List Kb Documents Api V1 Settings Kb Documents Get
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+  delete:
+    tags:
+    - 知识库
+    operationId: knowledgeDeleteKbDocument
+    summary: 移除知识文档
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/KBDeleteRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/KBOperationResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/kb-documents/upload:
+  post:
+    tags:
+    - 知识库
+    operationId: knowledgeUploadKbDocument
+    summary: 上传知识文档
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        multipart/form-data:
+          schema:
+            $ref: ../components/schemas.yaml#/KnowledgeDocumentUpload
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/KBUploadResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/kb-documents/download:
+  get:
+    tags:
+    - 知识库
+    operationId: knowledgeDownloadKbDocument
+    summary: 下载知识文档
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: relative_path
+      in: query
+      required: true
+      schema:
+        type: string
+        maxLength: 500
+        description: 文档相对路径
+        title: Relative Path
+      description: 文档相对路径
+    responses:
+      '200':
+        description: 附件下载
+        content:
+          application/octet-stream:
+            schema:
+              type: string
+              format: binary
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500

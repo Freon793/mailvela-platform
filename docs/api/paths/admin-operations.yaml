@@ -1,0 +1,110 @@
+/system/user-activity:
+  get:
+    tags:
+    - 运行维护
+    operationId: operationsUserActivity
+    summary: 获取指定用户的操作记录（校对润色，倒序）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: user_id
+      in: query
+      required: true
+      schema:
+        type: integer
+        minimum: 1
+        description: 用户 ID
+        title: User Id
+      description: 用户 ID
+    - name: page
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 1
+        description: 页码
+        default: 1
+        title: Page
+      description: 页码
+    - name: page_size
+      in: query
+      required: false
+      schema:
+        type: integer
+        maximum: 100
+        minimum: 5
+        description: 每页条数
+        default: 20
+        title: Page Size
+      description: 每页条数
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/UserActivityResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/system/logs:
+  get:
+    tags:
+    - 运行维护
+    operationId: operationsAppLogs
+    summary: 返回应用日志（仅管理员）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - name: lines
+      in: query
+      required: false
+      schema:
+        type: integer
+        maximum: 2000
+        minimum: 10
+        description: 返回行数
+        default: 100
+        title: Lines
+      description: 返回行数
+    - name: offset
+      in: query
+      required: false
+      schema:
+        type: integer
+        minimum: 0
+        description: 跳过的行数（从文件末尾倒数）
+        default: 0
+        title: Offset
+      description: 跳过的行数（从文件末尾倒数）
+    - name: level
+      in: query
+      required: false
+      schema:
+        type: string
+        description: 按日志级别过滤（DEBUG/INFO/WARNING/ERROR）
+        default: ''
+        title: Level
+      description: 按日志级别过滤（DEBUG/INFO/WARNING/ERROR）
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/LogLinesResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500

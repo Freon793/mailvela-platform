@@ -1,0 +1,17 @@
+{
+  "name": "mailvela-api-docs",
+  "version": "1.0.0",
+  "private": true,
+  "scripts": {
+    "lint": "redocly lint user.yaml admin.yaml",
+    "build": "npm run lint && redocly bundle user.yaml -o dist/user.json && redocly bundle admin.yaml -o dist/admin.json && node preview/build.mjs",
+    "prestart": "npm run build",
+    "start": "http-server dist -a 127.0.0.1 -p 18088 -c-1",
+    "check:live": "node preview/check-live.mjs"
+  },
+  "devDependencies": {
+    "@redocly/cli": "2.91.0",
+    "http-server": "14.1.1",
+    "swagger-ui-dist": "5.36.0"
+  }
+}

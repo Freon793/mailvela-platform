@@ -1,0 +1,318 @@
+/settings:
+  get:
+    tags:
+    - 系统设置
+    operationId: settingsGetSettings
+    summary: 获取当前所有配置（敏感字段脱敏返回）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SettingsResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+  put:
+    tags:
+    - 系统设置
+    operationId: settingsUpdateSettings
+    summary: 更新配置（按分类部分更新）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/SettingsUpdateRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SettingsResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/test-llm:
+  post:
+    tags:
+    - 系统设置
+    operationId: settingsTestLlmConnection
+    summary: 测试模型供应商连接
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            anyOf:
+            - $ref: ../components/schemas.yaml#/TestLLMRequest
+            - type: 'null'
+            title: Req
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TestConnectionResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/test-db:
+  post:
+    tags:
+    - 系统设置
+    operationId: settingsTestDbConnection
+    summary: 检查业务数据库连接
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/TestConnectionResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/model-status:
+  get:
+    tags:
+    - 系统设置
+    operationId: settingsGetModelStatus
+    summary: 获取所有本地模型的状态（是否存在、大小、依赖关系）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              items:
+                $ref: ../components/schemas.yaml#/ModelStatusItem
+              type: array
+              title: Response Get Model Status Api V1 Settings Model Status Get
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/download-model:
+  post:
+    tags:
+    - 系统设置
+    operationId: settingsDownloadModel
+    summary: 启动模型下载
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/DownloadModelRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DownloadModelResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/export:
+  post:
+    tags:
+    - 系统设置
+    operationId: settingsExportSettings
+    summary: 导出脱敏设置
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ExportSettingsResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/import:
+  post:
+    tags:
+    - 系统设置
+    operationId: settingsImportSettings
+    summary: 导入设置
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    requestBody:
+      content:
+        application/json:
+          schema:
+            $ref: ../components/schemas.yaml#/ImportSettingsRequest
+      required: true
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ImportSettingsResponse
+      '400':
+        $ref: ../components/responses.yaml#/E400
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/cleanup:
+  post:
+    tags:
+    - 系统设置
+    operationId: settingsCleanupOldRecords
+    summary: 清理过期业务记录
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CleanupResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/database-info:
+  get:
+    tags:
+    - 系统设置
+    operationId: settingsGetDatabaseInfo
+    summary: 获取数据库表信息（表名、行数、估计大小）
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DatabaseInfoResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/seed-demo-data:
+  post:
+    tags:
+    - 系统设置
+    operationId: settingsSeedDemoData
+    summary: 创建演示数据
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SeedDemoDataResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/activity-log/clear:
+  post:
+    tags:
+    - 系统设置
+    operationId: settingsClearActivityLog
+    summary: 清理活动日志
+    x-status: planned
+    x-role: admin
+    description: 规划中。由服务端校验管理员权限。
+    parameters:
+    - $ref: ../components/parameters.yaml#/CsrfTokenHeader
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ClearActivityLogResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '403':
+        $ref: ../components/responses.yaml#/E403
+      '500':
+        $ref: ../components/responses.yaml#/E500

@@ -1,0 +1,80 @@
+/system/info:
+  get:
+    tags:
+    - 个人工作台
+    operationId: workspaceSystemInfo
+    summary: 返回系统运行状态聚合信息
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/SystemInfoResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/system/model-download-status:
+  get:
+    tags:
+    - 个人工作台
+    operationId: workspaceModelDownloadStatus
+    summary: 获取基座模型下载进度（首次启动自动下载）
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/ModelDownloadStatusResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/stats/overview:
+  get:
+    tags:
+    - 个人工作台
+    operationId: workspaceStatsOverview
+    summary: 聚合各模块的核心业务指标
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。成员数据限本人；管理员查看授权范围内的数据。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/DashboardOverviewResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '500':
+        $ref: ../components/responses.yaml#/E500
+/settings/health:
+  get:
+    tags:
+    - 个人工作台
+    operationId: workspaceHealthCheck
+    summary: 系统健康检查汇总
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/HealthResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '500':
+        $ref: ../components/responses.yaml#/E500

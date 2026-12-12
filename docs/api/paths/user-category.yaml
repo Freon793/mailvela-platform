@@ -1,0 +1,20 @@
+/categories:
+  get:
+    tags:
+    - 分类
+    operationId: categoryListCategories
+    summary: 获取所有分类类别（所有登录用户可读，已软删除的除外）
+    x-status: planned
+    x-role: member
+    description: 规划中。需要有效会话。
+    responses:
+      '200':
+        description: 成功
+        content:
+          application/json:
+            schema:
+              $ref: ../components/schemas.yaml#/CategoryListResponse
+      '401':
+        $ref: ../components/responses.yaml#/E401
+      '500':
+        $ref: ../components/responses.yaml#/E500

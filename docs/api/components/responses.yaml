@@ -1,0 +1,48 @@
+E400:
+  description: 请求参数无效
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/ApiError
+E401:
+  description: 未登录或凭据无效
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/ApiError
+E403:
+  description: 权限、归属或 CSRF 校验失败
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/ApiError
+E404:
+  description: 资源不存在
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/ApiError
+E409:
+  description: 资源状态冲突
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/ApiError
+E415:
+  description: 不支持的请求媒体类型
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/HttpError
+E429:
+  description: 请求过于频繁
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/ApiError
+E500:
+  description: 服务内部错误
+  content:
+    application/json:
+      schema:
+        $ref: ./schemas.yaml#/HttpError

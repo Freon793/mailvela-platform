@@ -1,0 +1,24 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>MailVela · 接口契约</title>
+  <link rel="stylesheet" href="./swagger-ui.css">
+</head>
+<body>
+  <div id="swagger-ui"></div>
+  <script src="./swagger-ui-bundle.js"></script>
+  <script src="./swagger-ui-standalone-preset.js"></script>
+  <script>
+    SwaggerUIBundle({
+      dom_id: '#swagger-ui',
+      urls: [{ name: '用户端', url: './user.json' }, { name: '管理端', url: './admin.json' }],
+      layout: 'StandaloneLayout',
+      presets: [SwaggerUIBundle.presets.apis, SwaggerUIStandalonePreset],
+      deepLinking: true, filter: true, defaultModelsExpandDepth: -1,
+      supportedSubmitMethods: [], validatorUrl: null
+    })
+  </script>
+</body>
+</html>

@@ -1,0 +1,163 @@
+openapi: 3.1.0
+info:
+  title: MailVela 管理端接口
+  version: 1.0.0
+  description: 开发契约。implemented 表示 Java 已实现；planned 表示待开发。身份由 Java 会话确定。
+servers:
+- url: /api/v1
+  description: 与登录页同源
+security:
+- sessionCookie: []
+tags:
+- name: 成员与邀请
+- name: 运行维护
+- name: 系统设置
+- name: 知识库
+- name: 训练与模型
+- name: 术语管理
+- name: 审计
+- name: 分类
+paths:
+  /auth/users:
+    $ref: ./paths/admin-accounts.yaml#/~1auth~1users
+  /auth/users/{user_id}/role:
+    $ref: ./paths/admin-accounts.yaml#/~1auth~1users~1%7Buser_id%7D~1role
+  /auth/users/{user_id}/status:
+    $ref: ./paths/admin-accounts.yaml#/~1auth~1users~1%7Buser_id%7D~1status
+  /auth/users/{user_id}:
+    $ref: ./paths/admin-accounts.yaml#/~1auth~1users~1%7Buser_id%7D
+  /auth/users/{user_id}/reset-password:
+    $ref: ./paths/admin-accounts.yaml#/~1auth~1users~1%7Buser_id%7D~1reset-password
+  /auth/invites:
+    $ref: ./paths/admin-accounts.yaml#/~1auth~1invites
+  /auth/invites/{invite_id}:
+    $ref: ./paths/admin-accounts.yaml#/~1auth~1invites~1%7Binvite_id%7D
+  /auth/invites/template.csv:
+    $ref: ./paths/admin-accounts.yaml#/~1auth~1invites~1template.csv
+  /auth/invites/bulk-import:
+    $ref: ./paths/admin-accounts.yaml#/~1auth~1invites~1bulk-import
+  /system/user-activity:
+    $ref: ./paths/admin-operations.yaml#/~1system~1user-activity
+  /system/logs:
+    $ref: ./paths/admin-operations.yaml#/~1system~1logs
+  /settings:
+    $ref: ./paths/admin-settings.yaml#/~1settings
+  /settings/test-llm:
+    $ref: ./paths/admin-settings.yaml#/~1settings~1test-llm
+  /settings/test-db:
+    $ref: ./paths/admin-settings.yaml#/~1settings~1test-db
+  /settings/rebuild-index:
+    $ref: ./paths/admin-knowledge.yaml#/~1settings~1rebuild-index
+  /settings/rebuild-progress:
+    $ref: ./paths/admin-knowledge.yaml#/~1settings~1rebuild-progress
+  /settings/model-status:
+    $ref: ./paths/admin-settings.yaml#/~1settings~1model-status
+  /settings/download-model:
+    $ref: ./paths/admin-settings.yaml#/~1settings~1download-model
+  /settings/export:
+    $ref: ./paths/admin-settings.yaml#/~1settings~1export
+  /settings/import:
+    $ref: ./paths/admin-settings.yaml#/~1settings~1import
+  /settings/cleanup:
+    $ref: ./paths/admin-settings.yaml#/~1settings~1cleanup
+  /settings/database-info:
+    $ref: ./paths/admin-settings.yaml#/~1settings~1database-info
+  /settings/seed-demo-data:
+    $ref: ./paths/admin-settings.yaml#/~1settings~1seed-demo-data
+  /settings/activity-log/clear:
+    $ref: ./paths/admin-settings.yaml#/~1settings~1activity-log~1clear
+  /settings/kb-documents:
+    $ref: ./paths/admin-knowledge.yaml#/~1settings~1kb-documents
+  /settings/kb-documents/upload:
+    $ref: ./paths/admin-knowledge.yaml#/~1settings~1kb-documents~1upload
+  /settings/kb-documents/download:
+    $ref: ./paths/admin-knowledge.yaml#/~1settings~1kb-documents~1download
+  /training/data:
+    $ref: ./paths/admin-training.yaml#/~1training~1data
+  /training/data/list:
+    $ref: ./paths/admin-training.yaml#/~1training~1data~1list
+  /training/data/export:
+    $ref: ./paths/admin-training.yaml#/~1training~1data~1export
+  /training/data/upload:
+    $ref: ./paths/admin-training.yaml#/~1training~1data~1upload
+  /training/data/upload/auto-label:
+    $ref: ./paths/admin-training.yaml#/~1training~1data~1upload~1auto-label
+  /training/data/generate:
+    $ref: ./paths/admin-training.yaml#/~1training~1data~1generate
+  /training/data/seeds/status:
+    $ref: ./paths/admin-training.yaml#/~1training~1data~1seeds~1status
+  /training/data/generate/logs:
+    $ref: ./paths/admin-training.yaml#/~1training~1data~1generate~1logs
+  /training/data/all:
+    $ref: ./paths/admin-training.yaml#/~1training~1data~1all
+  /training/data/item:
+    $ref: ./paths/admin-training.yaml#/~1training~1data~1item
+  /training/data/prepare:
+    $ref: ./paths/admin-training.yaml#/~1training~1data~1prepare
+  /training/model/status:
+    $ref: ./paths/admin-training.yaml#/~1training~1model~1status
+  /training/model/status/all:
+    $ref: ./paths/admin-training.yaml#/~1training~1model~1status~1all
+  /training/model/train:
+    $ref: ./paths/admin-training.yaml#/~1training~1model~1train
+  /training/model/status/live:
+    $ref: ./paths/admin-training.yaml#/~1training~1model~1status~1live
+  /training/model/logs:
+    $ref: ./paths/admin-training.yaml#/~1training~1model~1logs
+  /training/model/versions:
+    $ref: ./paths/admin-training.yaml#/~1training~1model~1versions
+  /training/model/rollback:
+    $ref: ./paths/admin-training.yaml#/~1training~1model~1rollback
+  /training/classify:
+    $ref: ./paths/admin-training.yaml#/~1training~1classify
+  /training/proofread/status:
+    $ref: ./paths/admin-training.yaml#/~1training~1proofread~1status
+  /training/proofread/generate-data:
+    $ref: ./paths/admin-training.yaml#/~1training~1proofread~1generate-data
+  /training/proofread/train-curriculum:
+    $ref: ./paths/admin-training.yaml#/~1training~1proofread~1train-curriculum
+  /training/distilled/train:
+    $ref: ./paths/admin-training.yaml#/~1training~1distilled~1train
+  /training/distilled/status:
+    $ref: ./paths/admin-training.yaml#/~1training~1distilled~1status
+  /training/distilled/generate-data:
+    $ref: ./paths/admin-training.yaml#/~1training~1distilled~1generate-data
+  /training/distilled/collect-data:
+    $ref: ./paths/admin-training.yaml#/~1training~1distilled~1collect-data
+  /training/embedding/build-pairs:
+    $ref: ./paths/admin-training.yaml#/~1training~1embedding~1build-pairs
+  /training/embedding/train:
+    $ref: ./paths/admin-training.yaml#/~1training~1embedding~1train
+  /training/embedding/status:
+    $ref: ./paths/admin-training.yaml#/~1training~1embedding~1status
+  /training/intent-feedback/pending:
+    $ref: ./paths/admin-training.yaml#/~1training~1intent-feedback~1pending
+  /training/intent-feedback/approved:
+    $ref: ./paths/admin-training.yaml#/~1training~1intent-feedback~1approved
+  /training/intent-feedback/stats:
+    $ref: ./paths/admin-training.yaml#/~1training~1intent-feedback~1stats
+  /training/intent-feedback/review:
+    $ref: ./paths/admin-training.yaml#/~1training~1intent-feedback~1review
+  /settings/terminology:
+    $ref: ./paths/admin-terminology.yaml#/~1settings~1terminology
+  /settings/terminology/categories:
+    $ref: ./paths/admin-terminology.yaml#/~1settings~1terminology~1categories
+  /settings/terminology/{term_id}:
+    $ref: ./paths/admin-terminology.yaml#/~1settings~1terminology~1%7Bterm_id%7D
+  /settings/terminology/import:
+    $ref: ./paths/admin-terminology.yaml#/~1settings~1terminology~1import
+  /settings/terminology/export:
+    $ref: ./paths/admin-terminology.yaml#/~1settings~1terminology~1export
+  /settings/terminology/clear:
+    $ref: ./paths/admin-terminology.yaml#/~1settings~1terminology~1clear
+  /audit/logs:
+    $ref: ./paths/admin-audit.yaml#/~1audit~1logs
+  /categories/{category_id}:
+    $ref: ./paths/admin-category.yaml#/~1categories~1%7Bcategory_id%7D
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: JSESSIONID
+      description: 同源浏览器在登录成功后自动携带会话。
