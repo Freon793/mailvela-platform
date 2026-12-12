@@ -1,5 +1,6 @@
 package com.mailvela.platform.controller.user;
 
+import com.mailvela.platform.constant.SessionKeys;
 import com.mailvela.platform.dto.LoginRequest;
 import com.mailvela.platform.service.LoginService;
 import com.mailvela.platform.vo.CurrentUser;
@@ -28,7 +29,6 @@ import java.util.Optional;
 @RestController
 @RequestMapping("/api/v1/auth")
 public class AuthController {
-    private static final String CURRENT_USER = "currentUser";
     private final LoginService loginService;
 
     public AuthController(LoginService loginService) {
@@ -61,7 +61,7 @@ public class AuthController {
 
         HttpSession session = request.getSession();
         request.changeSessionId();
-        session.setAttribute(CURRENT_USER, user.get());
+        session.setAttribute(SessionKeys.CURRENT_USER, user.get());
         return ResponseEntity.ok(user.get());
     }
 
@@ -75,7 +75,7 @@ public class AuthController {
     @GetMapping("/me")
     public ResponseEntity<?> currentUser(HttpServletRequest request) {
         HttpSession session = request.getSession(false);
-        if (session != null && session.getAttribute(CURRENT_USER) instanceof CurrentUser user) {
+        if (session != null && session.getAttribute(SessionKeys.CURRENT_USER) instanceof CurrentUser user) {
             return ResponseEntity.ok(user);
         }
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(new ApiError("请先登录"));
