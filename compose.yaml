@@ -12,6 +12,7 @@ services:
     volumes:
       - mysql-data:/var/lib/mysql
       - ./infra/mysql/001-login.sql:/docker-entrypoint-initdb.d/001-login.sql:ro
+      - ./infra/mysql/002-user-management.sql:/docker-entrypoint-initdb.d/002-user-management.sql:ro
     healthcheck:
       test: ["CMD-SHELL", "MYSQL_PWD=\"$$MYSQL_PASSWORD\" mysql -u mailvela -D mailvela -e 'SELECT 1'"]
       interval: 5s
