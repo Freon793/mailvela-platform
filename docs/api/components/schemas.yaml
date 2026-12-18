@@ -9,20 +9,22 @@ AdminCreateUserRequest:
       description: 用户名
     email:
       type: string
+      format: email
       maxLength: 200
       minLength: 5
       title: Email
       description: 电子邮箱
     display_name:
-      anyOf:
-      - type: string
-        maxLength: 100
-      - type: 'null'
+      type: [string, 'null']
+      minLength: 0
+      maxLength: 100
       title: Display Name
       description: 显示名称
     role:
       type: string
+      minLength: 1
       pattern: ^(admin|user)$
+      enum: [admin, user]
       title: Role
       description: 角色
       default: user
@@ -707,6 +709,7 @@ CreateUserResponse:
   properties:
     id:
       type: integer
+      format: int64
       title: Id
     username:
       type: string
@@ -718,9 +721,7 @@ CreateUserResponse:
       type: string
       title: Display Name
     email:
-      anyOf:
-      - type: string
-      - type: 'null'
+      type: [string, 'null']
       title: Email
     is_active:
       type: boolean
@@ -732,10 +733,8 @@ CreateUserResponse:
       title: Created At
       description: 创建时间
     last_login_at:
-      anyOf:
-      - type: string
-        format: date-time
-      - type: 'null'
+      type: [string, 'null']
+      format: date-time
       title: Last Login At
     temp_password:
       type: string
